@@ -1,0 +1,1393 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Carnet Tir" />
+  <title>Carnet de Tir & Rechargement (Lots & Séances)</title>
+
+  <!-- Manifeste PWA intégré via Data-URI -->
+  <link rel="manifest" href='data:application/manifest+json;utf8,{"name":"Carnet de Tir & Rechargement","short_name":"Carnet Tir","start_url":".","display":"standalone","background_color":"#0f172a","theme_color":"#f59e0b","orientation":"portrait","icons":[{"src":"data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 192 192\"><rect width=\"192\" height=\"192\" rx=\"36\" fill=\"%230f172a\"/><circle cx=\"96\" cy=\"96\" r=\"62\" fill=\"none\" stroke=\"%23f59e0b\" stroke-width=\"10\"/><circle cx=\"96\" cy=\"96\" r=\"36\" fill=\"none\" stroke=\"%233b82f6\" stroke-width=\"8\"/><circle cx=\"96\" cy=\"96\" r=\"12\" fill=\"%23f59e0b\"/></svg>","sizes":"192x192","type":"image/svg+xml"}]}' />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- SheetJS pour l'import direct des fichiers Excel (.xlsx / .xls / .csv) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    body {
+      background-color: #0f172a;
+      color: #f8fafc;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      padding-bottom: 5.5rem;
+    }
+    input, select, textarea { font-size: 16px !important; }
+    .safe-bottom { padding-bottom: env(safe-area-inset-bottom, 0px); }
+    .toast-enter { animation: slideUp 0.25s ease-out forwards; }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translate(-50%, 16px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    /* Custom scrollbar discrète */
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-amber-500/30 selection:text-amber-200">
+
+  <!-- EN-TÊTE FIXE -->
+  <header class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-3.5 py-3 shadow-lg">
+    <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="12" cy="12" r="9" />
+            <circle cx="12" cy="12" r="5" />
+            <circle cx="12" cy="12" r="1.5" fill="currentColor" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white leading-none">Carnet de Tir & Rechargement</h1>
+          <p class="text-[11px] font-medium text-slate-400 mt-1 flex items-center gap-1.5">
+            <span class="inline-block w-2 h-2 rounded-full bg-emerald-400"></span>
+            Lots & Séances • Hors-ligne
+          </p>
+        </div>
+      </div>
+
+      <button type="button" onclick="openInstallModal()"
+        class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-bold text-amber-400 flex items-center gap-1 active:scale-95 transition">
+        📲 Installer
+      </button>
+    </div>
+  </header>
+
+  <!-- CONTENU PRINCIPAL -->
+  <main class="max-w-lg mx-auto px-3 pt-3 pb-8">
+
+    <!-- ==================== ONGLET 1 : MES LOTS ==================== -->
+    <section id="tab-lots" class="space-y-3">
+      <!-- Compteurs rapides -->
+      <div class="grid grid-cols-3 gap-2">
+        <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-2.5 text-center">
+          <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Lots</p>
+          <p id="statNbLots" class="text-lg font-extrabold text-white">0</p>
+        </div>
+        <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-2.5 text-center">
+          <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Séances</p>
+          <p id="statNbTirs" class="text-lg font-extrabold text-blue-400">0</p>
+        </div>
+        <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-2.5 text-center">
+          <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">En stock</p>
+          <p id="statTotalStock" class="text-lg font-extrabold text-emerald-400">0</p>
+        </div>
+      </div>
+
+      <!-- Recherche & Filtres -->
+      <div class="bg-slate-800/70 border border-slate-700/80 rounded-2xl p-2.5 space-y-2">
+        <input id="lotSearchInput" type="search" oninput="renderLots()"
+          placeholder="Rechercher réf (ex: 2026-211), calibre, arme, poudre, ogive..."
+          class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-amber-500 focus:outline-none" />
+
+        <div class="flex gap-1.5 overflow-x-auto pb-0.5">
+          <button type="button" onclick="setLotFilter('ALL')" id="lf-ALL" class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap bg-slate-100 text-slate-900">Tous</button>
+          <button type="button" onclick="setLotFilter('EPAULE')" id="lf-EPAULE" class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap bg-slate-900 text-blue-300 border border-slate-700">Épaule</button>
+          <button type="button" onclick="setLotFilter('POING')" id="lf-POING" class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap bg-slate-900 text-amber-300 border border-slate-700">Poing</button>
+          <button type="button" onclick="setLotFilter('STOCK')" id="lf-STOCK" class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap bg-slate-900 text-emerald-300 border border-slate-700">En stock</button>
+          <button type="button" onclick="setLotFilter('EMPTY')" id="lf-EMPTY" class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap bg-slate-900 text-rose-300 border border-slate-700">Épuisés</button>
+        </div>
+      </div>
+
+      <!-- Liste des cartes Lots -->
+      <div id="lotsListContainer" class="space-y-2.5"></div>
+    </section>
+
+    <!-- ==================== ONGLET 2 : + LOT ==================== -->
+    <section id="tab-new-lot" class="hidden space-y-3">
+      <div id="editLotBanner" class="hidden rounded-2xl bg-sky-500/15 border border-sky-500/40 px-3.5 py-2.5 flex items-center justify-between">
+        <span class="text-xs font-semibold text-sky-200">✏️ Modification du lot <strong id="editLotBannerRef" class="text-white"></strong></span>
+        <button type="button" onclick="cancelEditLot()" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-900 text-sky-300">Annuler</button>
+      </div>
+
+      <form id="lotForm" onsubmit="handleSaveLot(event)" class="bg-slate-800/80 border border-slate-700 rounded-2xl p-3.5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-extrabold text-white">Créer un lot de rechargement</h2>
+          <div class="flex bg-slate-900 p-1 rounded-xl border border-slate-700">
+            <button type="button" id="lotTypeEpaule" onclick="setLotFormType('EPAULE')" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-blue-500 text-slate-950">Épaule</button>
+            <button type="button" id="lotTypePoing" onclick="setLotFormType('POING')" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold text-slate-400">Poing</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Réf. recharg. *</label>
+            <input id="l_ref" type="text" required placeholder="AP-2026-01"
+              class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 font-extrabold text-amber-300 focus:border-amber-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Date recharg. *</label>
+            <input id="l_date" type="date" required
+              class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-white focus:border-amber-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Calibre *</label>
+            <input id="l_calibre" type="text" list="list_calibres" required placeholder="Choisir..."
+              class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-white focus:border-amber-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Quantité fabriquée *</label>
+            <input id="l_qte" type="number" inputmode="numeric" min="0" required placeholder="ex: 100"
+              class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-emerald-300 font-extrabold focus:border-emerald-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Arme principale (optionnel pour Poing)</label>
+          <input id="l_arme" type="text" list="list_armes" placeholder="ex: CZ 527, GLOCK 17..."
+            class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-white focus:border-amber-500 focus:outline-none" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Amorce</label>
+            <input id="l_amorce" type="text" list="list_amorces" placeholder="CCI, FIOCCHI..."
+              class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white focus:border-amber-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Douille</label>
+            <input id="l_douille" type="text" list="list_douilles" placeholder="LAPUA, GFL..."
+              class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white focus:border-amber-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <div class="col-span-2">
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Ogive</label>
+            <input id="l_ogive" type="text" placeholder="FMJ, HPBT..."
+              class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white focus:border-amber-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Masse</label>
+            <input id="l_masseOgive" type="text" inputmode="decimal" placeholder="gr / g"
+              class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-white focus:border-amber-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Réf. fabricant</label>
+            <input id="l_refFab" type="text" placeholder="Réf. boîte"
+              class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white focus:border-amber-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">LT (mm)</label>
+            <input id="l_lt" type="text" inputmode="decimal" placeholder="ex: 29,00"
+              class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white focus:border-amber-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Poudre</label>
+            <input id="l_poudre" type="text" list="list_poudres" placeholder="N150, Ba9..."
+              class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white focus:border-amber-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Charge (Masse poudre)</label>
+            <input id="l_massePoudre" type="text" inputmode="decimal" placeholder="gr / g"
+              class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white focus:border-amber-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Dosage</label>
+            <input id="l_dosage" type="text" placeholder="Vol/Man"
+              class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2 py-2 text-white text-sm focus:border-amber-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Pesée</label>
+            <input id="l_pesee" type="text" placeholder="Oui/Non"
+              class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2 py-2 text-white text-sm focus:border-amber-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Sertissage</label>
+            <input id="l_sertissage" type="text" list="list_sertissages" placeholder="Léger/Fort"
+              class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2 py-2 text-white text-sm focus:border-amber-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Photo (nom/note)</label>
+          <input id="l_photo" type="text" placeholder="Nom ou référence photo"
+            class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white focus:border-amber-500 focus:outline-none" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Observations du lot</label>
+          <textarea id="l_obs" rows="2" placeholder="Remarques sur la préparation, douilles recoupées..."
+            class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white focus:border-amber-500 focus:outline-none"></textarea>
+        </div>
+
+        <button type="submit"
+          class="w-full py-4 rounded-2xl bg-amber-500 hover:bg-amber-400 active:scale-[0.98] text-slate-950 font-extrabold text-base shadow-lg transition">
+          <span id="btnSaveLotLabel">Enregistrer le lot</span>
+        </button>
+      </form>
+    </section>
+
+    <!-- ==================== ONGLET 3 : + TIR ==================== -->
+    <section id="tab-new-tir" class="hidden space-y-3">
+      <div id="editTirBanner" class="hidden rounded-2xl bg-sky-500/15 border border-sky-500/40 px-3.5 py-2.5 flex items-center justify-between">
+        <span class="text-xs font-semibold text-sky-200">✏️ Modification d'une séance de tir</span>
+        <button type="button" onclick="cancelEditTir()" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-900 text-sky-300">Annuler</button>
+      </div>
+
+      <form id="tirForm" onsubmit="handleSaveTir(event)" class="bg-slate-800/80 border border-slate-700 rounded-2xl p-3.5 space-y-3">
+        <h2 class="text-sm font-extrabold text-white">Enregistrer une séance de tir</h2>
+
+        <!-- Sélection du lot avec affichage instantané du stock -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Sélectionner un lot existant *</label>
+          <select id="t_lotRef" required onchange="onTirLotSelected(this.value)"
+            class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-3 text-white font-bold focus:border-emerald-500 focus:outline-none">
+            <option value="">-- Choisir un lot --</option>
+          </select>
+          <div id="t_stockPreview" class="hidden mt-2 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs flex items-center justify-between"></div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Date du tir *</label>
+            <input id="t_date" type="date" required
+              class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-white focus:border-emerald-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Stand</label>
+            <input id="t_stand" type="text" list="list_stands" placeholder="WISSOUS / MAGNY"
+              class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-white focus:border-emerald-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Arme utilisée</label>
+            <input id="t_arme" type="text" list="list_armes" placeholder="Arme..."
+              class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-white focus:border-emerald-500 focus:outline-none" />
+          </div>
+          <div id="t_wrap_visee" class="hidden">
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Visée (Poing)</label>
+            <input id="t_visee" type="text" list="list_visees" placeholder="PR, M, VM, NR"
+              class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-white focus:border-emerald-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Qté tirée *</label>
+            <input id="t_qte" type="number" inputmode="numeric" min="0" required placeholder="20"
+              class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2.5 text-emerald-300 font-extrabold focus:border-emerald-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Distance (m)</label>
+            <input id="t_distance" type="number" inputmode="numeric" placeholder="25 / 100"
+              class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2.5 text-white font-bold focus:border-emerald-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Temp (°C)</label>
+            <input id="t_temp" type="text" inputmode="decimal" placeholder="18"
+              class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2.5 text-white focus:border-emerald-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-4 gap-2">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Vitesse</label>
+            <input id="t_vitesse" type="text" inputmode="decimal" placeholder="m/s"
+              class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2 py-2.5 text-white text-sm focus:border-emerald-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Éc. max</label>
+            <input id="t_ecartMax" type="text" inputmode="decimal" placeholder="ES"
+              class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2 py-2.5 text-white text-sm focus:border-emerald-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Éc. type</label>
+            <input id="t_ecartType" type="text" inputmode="decimal" placeholder="SD"
+              class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2 py-2.5 text-white text-sm focus:border-emerald-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Mesure</label>
+            <input id="t_mesure" type="number" inputmode="numeric" placeholder="Nb"
+              class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2 py-2.5 text-white text-sm focus:border-emerald-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Photo tir (nom/note)</label>
+          <input id="t_photo" type="text" placeholder="Nom ou référence photo cible"
+            class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white focus:border-emerald-500 focus:outline-none" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Résultats / Observations</label>
+          <textarea id="t_obs" rows="2" placeholder="Groupement, comportement, incidents..."
+            class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white focus:border-emerald-500 focus:outline-none"></textarea>
+        </div>
+
+        <button type="submit"
+          class="w-full py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-slate-950 font-extrabold text-base shadow-lg transition">
+          <span id="btnSaveTirLabel">Enregistrer la séance</span>
+        </button>
+      </form>
+    </section>
+
+    <!-- ==================== ONGLET 4 : IMPORT / EXPORT ==================== -->
+    <section id="tab-io" class="hidden space-y-3">
+      <!-- Import Excel / CSV existants -->
+      <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-4 space-y-3">
+        <div>
+          <h2 class="text-sm font-extrabold text-white flex items-center gap-2">📥 Importer mes fichiers existants</h2>
+          <p class="text-xs text-slate-400 mt-1">
+            Importez directement vos fichiers Excel (<strong class="text-slate-200">.xlsx</strong>) ou <strong class="text-slate-200">.csv</strong> pour reconstruire tous vos lots et leurs séances de tir associées.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 gap-2.5">
+          <label class="w-full py-3.5 px-4 rounded-2xl bg-blue-600/20 hover:bg-blue-600/30 border border-blue-500/40 text-blue-200 font-bold text-sm flex items-center justify-between cursor-pointer active:scale-[0.98] transition">
+            <span>📘 Importer ÉPAULE (.xlsx / .csv)</span>
+            <span class="text-xs px-2 py-0.5 rounded-lg bg-blue-500/20">29 col.</span>
+            <input type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleImportFile(event, 'EPAULE')" />
+          </label>
+
+          <label class="w-full py-3.5 px-4 rounded-2xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-200 font-bold text-sm flex items-center justify-between cursor-pointer active:scale-[0.98] transition">
+            <span>📙 Importer POING (.xlsx / .csv)</span>
+            <span class="text-xs px-2 py-0.5 rounded-lg bg-amber-500/20">30 col.</span>
+            <input type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleImportFile(event, 'POING')" />
+          </label>
+        </div>
+        <p id="importStatusMsg" class="hidden text-xs font-semibold text-emerald-300 bg-emerald-950/50 border border-emerald-800 rounded-xl px-3 py-2"></p>
+      </div>
+
+      <!-- Export CSV compatible Excel -->
+      <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-4 space-y-2.5">
+        <div>
+          <h2 class="text-sm font-extrabold text-white flex items-center gap-2">📤 Exporter vers Excel (.csv)</h2>
+          <p class="text-xs text-slate-400 mt-1">
+            UTF-8 avec BOM et séparateur <strong>;</strong>. Si un lot a plusieurs séances, la 1<sup>re</sup> ligne affiche la quantité fabriquée et les suivantes affichent automatiquement <strong>"Suite"</strong>.
+          </p>
+        </div>
+
+        <button type="button" onclick="exportCSV('EPAULE')"
+          class="w-full py-3.5 px-4 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-sm flex items-center justify-between shadow-md active:scale-[0.98]">
+          <span>Exporter ÉPAULE (.csv)</span>
+          <span id="expCountEpaule" class="text-xs px-2 py-0.5 rounded-lg bg-black/25">0 ligne</span>
+        </button>
+
+        <button type="button" onclick="exportCSV('POING')"
+          class="w-full py-3.5 px-4 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm flex items-center justify-between shadow-md active:scale-[0.98]">
+          <span>Exporter POING (.csv)</span>
+          <span id="expCountPoing" class="text-xs px-2 py-0.5 rounded-lg bg-black/15">0 ligne</span>
+        </button>
+      </div>
+
+      <!-- Sauvegarde complète JSON -->
+      <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-4 space-y-2.5">
+        <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-300">Sauvegarde complète (JSON)</h3>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="exportJSON()" class="py-3 rounded-xl bg-slate-900 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-white">
+            💾 Sauver JSON
+          </button>
+          <label class="py-3 rounded-xl bg-slate-900 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-white text-center cursor-pointer">
+            📂 Restaurer JSON
+            <input type="file" accept=".json,application/json" class="hidden" onchange="importJSON(event)" />
+          </label>
+        </div>
+      </div>
+
+      <!-- Réinitialisation -->
+      <div class="bg-rose-950/30 border border-rose-900/60 rounded-2xl p-4 space-y-2">
+        <h3 class="text-xs font-extrabold uppercase tracking-wider text-rose-400">Zone de réinitialisation</h3>
+        <button type="button" onclick="confirmResetAll()"
+          class="w-full py-3 rounded-xl bg-rose-600/20 hover:bg-rose-600/35 border border-rose-500/40 text-rose-300 font-bold text-xs active:scale-[0.98]">
+          🗑️ Effacer toutes les données locales
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FICHE LOT DÉTAILLÉE (MODALE PLEIN ÉCRAN MOBILE) -->
+  <div id="lotDetailModal" class="hidden fixed inset-0 z-40 bg-slate-950/90 backdrop-blur-sm overflow-y-auto">
+    <div class="max-w-lg mx-auto min-h-screen bg-slate-900 border-x border-slate-800 flex flex-col">
+      <!-- Header sticky de la fiche -->
+      <div class="sticky top-0 z-10 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-3.5 py-3 flex items-center justify-between gap-2">
+        <button type="button" onclick="closeLotDetail()" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-200 font-bold text-xs">
+          ← Retour
+        </button>
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="detailEditLotBtn" class="px-2.5 py-1.5 rounded-xl bg-slate-800 text-sky-300 font-bold text-xs">✏️ Modifier</button>
+          <button type="button" id="detailDeleteLotBtn" class="px-2.5 py-1.5 rounded-xl bg-slate-800 text-rose-400 font-bold text-xs">🗑️</button>
+        </div>
+      </div>
+
+      <!-- Corps de la fiche injecté dynamiquement -->
+      <div id="lotDetailBody" class="p-3.5 space-y-3.5 pb-12 flex-1"></div>
+    </div>
+  </div>
+
+  <!-- MODALE AIDE INSTALLATION -->
+  <div id="installModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
+    <div class="bg-slate-800 border border-slate-700 rounded-3xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-start justify-between">
+        <div>
+          <h3 class="text-base font-extrabold text-white">Installer sur Android</h3>
+          <p class="text-xs text-slate-400 mt-0.5">Accès plein écran et hors-ligne au stand</p>
+        </div>
+        <button type="button" onclick="closeInstallModal()" class="p-1.5 rounded-xl bg-slate-900 text-slate-300 font-bold">✕</button>
+      </div>
+      <ol class="space-y-2 text-sm text-slate-200 list-decimal list-inside">
+        <li>Ouvrez cette page dans <strong>Chrome</strong> ou <strong>Samsung Internet</strong>.</li>
+        <li>Appuyez sur le menu <strong>⋮</strong> (en haut à droite) ou <strong>≡</strong>.</li>
+        <li>Sélectionnez <strong>« Ajouter à l'écran d'accueil »</strong>.</li>
+      </ol>
+      <button type="button" onclick="closeInstallModal()" class="w-full py-3 rounded-2xl bg-amber-500 text-slate-950 font-extrabold text-sm">Compris</button>
+    </div>
+  </div>
+
+  <!-- MODALE CONFIRMATION -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-800 border border-slate-700 rounded-3xl max-w-sm w-full p-5 space-y-4 shadow-2xl">
+      <h3 id="confirmTitle" class="text-base font-extrabold text-white">Confirmer</h3>
+      <p id="confirmMessage" class="text-sm text-slate-300"></p>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button type="button" onclick="resolveConfirm(false)" class="py-3 rounded-xl bg-slate-900 text-slate-200 font-bold text-sm">Annuler</button>
+        <button type="button" onclick="resolveConfirm(true)" class="py-3 rounded-xl bg-rose-600 text-white font-bold text-sm">Confirmer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BARRE DE NAVIGATION FIXE EN BAS -->
+  <nav class="fixed bottom-0 left-0 right-0 z-30 bg-slate-900/95 backdrop-blur-md border-t border-slate-800 safe-bottom">
+    <div class="max-w-lg mx-auto grid grid-cols-4 h-16">
+      <button type="button" onclick="switchTab('lots')" id="nav-lots"
+        class="flex flex-col items-center justify-center gap-1 text-amber-400 font-bold text-[11px]">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10" />
+        </svg>
+        Mes Lots
+      </button>
+      <button type="button" onclick="switchTab('new-lot')" id="nav-new-lot"
+        class="flex flex-col items-center justify-center gap-1 text-slate-400 font-semibold text-[11px]">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+        </svg>
+        + Lot
+      </button>
+      <button type="button" onclick="switchTab('new-tir')" id="nav-new-tir"
+        class="flex flex-col items-center justify-center gap-1 text-slate-400 font-semibold text-[11px]">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v8m-4-4h8" />
+        </svg>
+        + Tir
+      </button>
+      <button type="button" onclick="switchTab('io')" id="nav-io"
+        class="flex flex-col items-center justify-center gap-1 text-slate-400 font-semibold text-[11px]">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
+        </svg>
+        Import/Export
+      </button>
+    </div>
+  </nav>
+
+  <!-- TOAST -->
+  <div id="toast" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-slate-800 border border-amber-500/50 text-white text-xs font-bold shadow-2xl toast-enter whitespace-nowrap"></div>
+
+  <!-- DATALISTS -->
+  <datalist id="list_armes"></datalist>
+  <datalist id="list_calibres"></datalist>
+  <datalist id="list_stands"></datalist>
+  <datalist id="list_poudres"></datalist>
+  <datalist id="list_amorces"></datalist>
+  <datalist id="list_douilles"></datalist>
+  <datalist id="list_sertissages"></datalist>
+  <datalist id="list_visees"></datalist>
+
+  <script>
+    // =========================================================================
+    // CONSTANTES, EN-TÊTES EXCEL & LISTES
+    // =========================================================================
+    const STORAGE_KEY = 'carnet_tir_relationnel_v2';
+
+    const LISTS = {
+      armesEpaule: ['CARCANO', 'CZ 527', 'ROSSI', 'RUGER AMÉRICAN', 'RUGER PCC', 'RUGER SFAR', 'S&W MP15', 'SAVAGE 110'],
+      calibresEpaule: ['222 REM', '223 REM', '300 BLK', '308 WIN', '357 MAG', '6,5 CAR', '9x19'],
+      armesPoing: ['Beretta 80X', 'CZ P10F', 'CZ Shadow', 'FN 545', 'GLOCK 17', 'GLOCK 21', 'S&W 19', 'S&W 686', 'SIG P320', 'TANFOGLIO Match', 'TAURUS HUNTER'],
+      calibresPoing: ['10 AUTO', '357 MAG', '45 ACP', '45 LC', '460 S&W', '7,65 BROW', '9 PARA'],
+      stands: ['WISSOUS', 'MAGNY'],
+      poudres: ['A0', 'A1', 'As', 'Ba10', 'Ba9', 'D60', 'N110', 'N120', 'N133', 'N150', 'N320', 'N340', 'SP10', 'SP2', 'SP9', 'TU3000'],
+      amorces: ['CCI', 'CCI Pistol Magnum', 'CCI Small Rifle', 'FIOCCHI', 'MAGTECH', 'RUAG SR', 'WIN', 'WINCHESTER', 'NR'],
+      douilles: ['CBC', 'Divers', 'FEDERAL', 'GECO', 'GFL', 'GGG', 'HORNADY', 'LAPUA', 'PPU', 'RWS', 'S&B', 'STV', 'WIN'],
+      sertissages: ['Sans', 'Léger', 'Moyen', 'Fort', 'Conique'],
+      visees: ['PR', 'M', 'VM', 'NR'],
+    };
+
+    // Ordre exact des 29 colonnes ÉPAULE
+    const HEADERS_EPAULE = [
+      'Réf. recharg.', 'Date', 'Arme', 'Calibre', 'Amorce', 'Douille', 'Ogive', 'Masse',
+      'Réf. fabricant', 'LT', 'Poudre', 'Masse', 'Dosage', 'Pesée', 'Sertissage',
+      'Quantité', 'Photo', 'Observations', 'Date', 'Stand', 'Quantité', 'Distance',
+      'Vitesse', 'Écart max.', 'Ecart type', 'Mesure', 'Temp', 'Photo', 'Résultats'
+    ];
+
+    // Ordre exact des 30 colonnes POING
+    const HEADERS_POING = [
+      'Réf. recharg.', 'Date', 'Calibre', 'Amorce', 'Douille', 'Ogive', 'Masse',
+      'Réf. fabricant', 'LT', 'Poudre', 'Masse', 'Dosage', 'Pesée', 'Sertissage',
+      'Quantité', 'Photo', 'Observations', 'Date', 'Stand', 'Arme', 'Quantité',
+      'Distance', 'Vitesse', 'Écart max.', 'Ecart type', 'Mesure', 'Temp.', 'Visée',
+      'Photo', 'Observations'
+    ];
+
+    // Base relationnelle en mémoire
+    let db = { lots: [], tirs: [] };
+    let lotFilter = 'ALL';
+    let lotFormType = 'EPAULE';
+    let editingLotId = null;
+    let editingTirId = null;
+    let activeDetailLotId = null;
+    let confirmCallback = null;
+
+    // =========================================================================
+    // INITIALISATION
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadDB();
+      populateStaticDatalists();
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('l_date').value = today;
+      document.getElementById('t_date').value = today;
+      setLotFormType('EPAULE');
+      refreshAll();
+    });
+
+    function loadDB() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          db.lots = Array.isArray(parsed.lots) ? parsed.lots : [];
+          db.tirs = Array.isArray(parsed.tirs) ? parsed.tirs : [];
+        }
+      } catch {
+        db = { lots: [], tirs: [] };
+      }
+    }
+
+    function saveDB() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      } catch {
+        showToast('Erreur de sauvegarde locale');
+      }
+      refreshAll();
+    }
+
+    function refreshAll() {
+      updateStats();
+      renderLots();
+      refreshTirLotDropdown();
+      updateExportCounts();
+    }
+
+    function fillDatalist(id, arr) {
+      const el = document.getElementById(id);
+      if (el) el.innerHTML = arr.map(v => `<option value="${escapeHtml(v)}"></option>`).join('');
+    }
+
+    function populateStaticDatalists() {
+      fillDatalist('list_stands', LISTS.stands);
+      fillDatalist('list_poudres', LISTS.poudres);
+      fillDatalist('list_amorces', LISTS.amorces);
+      fillDatalist('list_douilles', LISTS.douilles);
+      fillDatalist('list_sertissages', LISTS.sertissages);
+      fillDatalist('list_visees', LISTS.visees);
+      fillDatalist('list_armes', [...LISTS.armesEpaule, ...LISTS.armesPoing]);
+      fillDatalist('list_calibres', [...LISTS.calibresEpaule, ...LISTS.calibresPoing]);
+    }
+
+    // =========================================================================
+    // CALCULS DE STOCK & STATS
+    // =========================================================================
+    function getLotTirs(lotId) {
+      return db.tirs
+        .filter(t => t.lotId === lotId)
+        .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+    }
+
+    function getLotStats(lot) {
+      const tirs = getLotTirs(lot.id);
+      const totalTire = tirs.reduce((sum, t) => sum + (parseInt(t.qte, 10) || 0), 0);
+      const fab = parseInt(lot.qte, 10) || 0;
+      const restant = fab - totalTire;
+      const pct = fab > 0 ? Math.max(0, Math.min(100, Math.round((restant / fab) * 100))) : 0;
+      return { tirs, fab, totalTire, restant, pct };
+    }
+
+    function updateStats() {
+      const totalStock = db.lots.reduce((sum, l) => sum + Math.max(0, getLotStats(l).restant), 0);
+      document.getElementById('statNbLots').textContent = db.lots.length;
+      document.getElementById('statNbTirs').textContent = db.tirs.length;
+      document.getElementById('statTotalStock').textContent = totalStock;
+    }
+
+    function updateExportCounts() {
+      let cEp = 0, cPo = 0;
+      db.lots.forEach(l => {
+        const count = Math.max(1, getLotTirs(l.id).length);
+        if (l.type === 'EPAULE') cEp += count;
+        else cPo += count;
+      });
+      document.getElementById('expCountEpaule').textContent = `${cEp} ligne${cEp > 1 ? 's' : ''}`;
+      document.getElementById('expCountPoing').textContent = `${cPo} ligne${cPo > 1 ? 's' : ''}`;
+    }
+
+    // =========================================================================
+    // ONGLET 1 : LISTE DES LOTS & FILTRES
+    // =========================================================================
+    function setLotFilter(f) {
+      lotFilter = f;
+      const styles = {
+        ALL: 'bg-slate-100 text-slate-900',
+        EPAULE: 'bg-blue-500 text-slate-950',
+        POING: 'bg-amber-500 text-slate-950',
+        STOCK: 'bg-emerald-500 text-slate-950',
+        EMPTY: 'bg-rose-500 text-white'
+      };
+      const base = 'px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap';
+      const inactive = 'bg-slate-900 text-slate-300 border border-slate-700';
+      ['ALL', 'EPAULE', 'POING', 'STOCK', 'EMPTY'].forEach(k => {
+        document.getElementById('lf-' + k).className = `${base} ${k === f ? styles[k] : inactive}`;
+      });
+      renderLots();
+    }
+
+    function renderLots() {
+      const q = (document.getElementById('lotSearchInput').value || '').toLowerCase().trim();
+      const filtered = db.lots
+        .filter(l => {
+          const st = getLotStats(l);
+          if (lotFilter === 'EPAULE' && l.type !== 'EPAULE') return false;
+          if (lotFilter === 'POING' && l.type !== 'POING') return false;
+          if (lotFilter === 'STOCK' && st.restant <= 0) return false;
+          if (lotFilter === 'EMPTY' && st.restant > 0) return false;
+          if (!q) return true;
+          return [l.ref, l.calibre, l.arme, l.poudre, l.ogive, l.amorce, l.douille, l.obs]
+            .some(v => String(v || '').toLowerCase().includes(q));
+        })
+        .sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.ref || '').localeCompare(a.ref || ''));
+
+      const container = document.getElementById('lotsListContainer');
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-10 px-4 bg-slate-800/50 border border-slate-700 rounded-2xl space-y-2">
+            <p class="text-sm font-bold text-slate-300">Aucun lot trouvé</p>
+            <p class="text-xs text-slate-500">Créez un nouveau lot via <strong>+ Lot</strong> ou importez vos fichiers Excel dans <strong>Import/Export</strong>.</p>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(l => {
+        const st = getLotStats(l);
+        const isEp = l.type === 'EPAULE';
+        const typeBadge = isEp
+          ? 'bg-blue-500/20 text-blue-300 border-blue-500/40'
+          : 'bg-amber-500/20 text-amber-300 border-amber-500/40';
+        const stockBadge = st.restant > 0
+          ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+          : 'bg-rose-500/20 text-rose-300 border-rose-500/40';
+        const barColor = st.restant > 0 ? (st.pct <= 25 ? 'bg-amber-400' : 'bg-emerald-400') : 'bg-rose-500';
+
+        return `
+          <article onclick="openLotDetail('${l.id}')"
+            class="bg-slate-800/90 hover:bg-slate-800 border border-slate-700 rounded-2xl p-3.5 space-y-2.5 cursor-pointer active:scale-[0.99] transition shadow-sm">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md border ${typeBadge}">${isEp ? 'ÉPAULE' : 'POING'}</span>
+                  <h3 class="text-sm font-extrabold text-white truncate">${escapeHtml(l.ref)}</h3>
+                </div>
+                <p class="text-xs font-semibold text-slate-300 mt-1">
+                  <span class="text-amber-300">${escapeHtml(l.calibre || '-')}</span>
+                  ${l.arme ? ` • ${escapeHtml(l.arme)}` : ''}
+                </p>
+              </div>
+              <span class="text-[11px] font-extrabold px-2 py-1 rounded-lg border shrink-0 ${stockBadge}">
+                ${st.restant > 0 ? `${st.restant} rest.` : 'Épuisé'}
+              </span>
+            </div>
+
+            <div class="flex flex-wrap gap-1.5 text-[11px] text-slate-300">
+              ${l.ogive ? `<span class="px-2 py-0.5 rounded-md bg-slate-900">Ogive: ${escapeHtml(l.ogive)} ${escapeHtml(l.masseOgive || '')}</span>` : ''}
+              ${l.poudre ? `<span class="px-2 py-0.5 rounded-md bg-slate-900">🧪 ${escapeHtml(l.poudre)} ${escapeHtml(l.massePoudre || '')}</span>` : ''}
+              ${l.date ? `<span class="px-2 py-0.5 rounded-md bg-slate-900 text-slate-400">📅 ${escapeHtml(l.date)}</span>` : ''}
+            </div>
+
+            <!-- Jauge de stock -->
+            <div class="space-y-1">
+              <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden">
+                <div class="h-full ${barColor} rounded-full transition-all" style="width: ${st.pct}%"></div>
+              </div>
+              <div class="flex justify-between text-[11px] text-slate-400 font-medium">
+                <span>${st.fab} fab. · ${st.totalTire} tirées</span>
+                <span>${st.tirs.length} séance${st.tirs.length > 1 ? 's' : ''}</span>
+              </div>
+            </div>
+          </article>`;
+      }).join('');
+    }
+
+    // =========================================================================
+    // FICHE LOT DÉTAILLÉE
+    // =========================================================================
+    function openLotDetail(lotId) {
+      const lot = db.lots.find(l => l.id === lotId);
+      if (!lot) return;
+      activeDetailLotId = lotId;
+      const st = getLotStats(lot);
+      const isEp = lot.type === 'EPAULE';
+      const barColor = st.restant > 0 ? (st.pct <= 25 ? 'bg-amber-400' : 'bg-emerald-400') : 'bg-rose-500';
+
+      document.getElementById('detailEditLotBtn').onclick = () => startEditLot(lot.id);
+      document.getElementById('detailDeleteLotBtn').onclick = () => requestDeleteLot(lot.id);
+
+      const recipeItem = (label, val) => val ? `
+        <div class="bg-slate-900 rounded-xl p-2 border border-slate-800">
+          <p class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">${label}</p>
+          <p class="text-xs font-bold text-white mt-0.5 break-words">${escapeHtml(val)}</p>
+        </div>` : '';
+
+      const tirsHtml = st.tirs.length === 0
+        ? `<p class="text-xs text-slate-500 text-center py-4 bg-slate-900/60 rounded-xl border border-slate-800">Aucune séance enregistrée sur ce lot pour le moment.</p>`
+        : st.tirs.slice().reverse().map(t => `
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <p class="text-xs font-extrabold text-white">📅 ${escapeHtml(t.date || 'Date NC')} • <span class="text-amber-300">${escapeHtml(t.stand || 'Stand NC')}</span></p>
+                  <p class="text-[11px] font-semibold text-slate-400 mt-0.5">${escapeHtml(t.arme || lot.arme || '')} ${t.distance ? `• ${escapeHtml(t.distance)} m` : ''}</p>
+                </div>
+                <span class="text-xs font-extrabold px-2 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-300">${escapeHtml(t.qte || '0')} coups</span>
+              </div>
+              <div class="flex flex-wrap gap-1.5 text-[11px] text-slate-300">
+                ${t.vitesse ? `<span class="px-2 py-0.5 rounded-md bg-slate-800">V: ${escapeHtml(t.vitesse)}</span>` : ''}
+                ${t.ecartMax ? `<span class="px-2 py-0.5 rounded-md bg-slate-800">ES: ${escapeHtml(t.ecartMax)}</span>` : ''}
+                ${t.ecartType ? `<span class="px-2 py-0.5 rounded-md bg-slate-800">SD: ${escapeHtml(t.ecartType)}</span>` : ''}
+                ${t.mesure ? `<span class="px-2 py-0.5 rounded-md bg-slate-800">Mes.: ${escapeHtml(t.mesure)}</span>` : ''}
+                ${t.temp ? `<span class="px-2 py-0.5 rounded-md bg-slate-800">🌡 ${escapeHtml(t.temp)}°C</span>` : ''}
+                ${t.visee ? `<span class="px-2 py-0.5 rounded-md bg-slate-800">Visée: ${escapeHtml(t.visee)}</span>` : ''}
+              </div>
+              ${t.obs ? `<p class="text-xs text-slate-300 bg-slate-950/60 rounded-xl px-2.5 py-1.5 border border-slate-800">${escapeHtml(t.obs)}</p>` : ''}
+              <div class="flex justify-end gap-2 pt-1">
+                <button type="button" onclick="startEditTir('${t.id}')" class="text-[11px] font-bold text-sky-300 px-2.5 py-1 rounded-lg bg-slate-800">✏️ Modifier</button>
+                <button type="button" onclick="requestDeleteTir('${t.id}')" class="text-[11px] font-bold text-rose-400 px-2.5 py-1 rounded-lg bg-slate-800">🗑️ Suppr.</button>
+              </div>
+            </div>`).join('');
+
+      document.getElementById('lotDetailBody').innerHTML = `
+        <div class="space-y-1">
+          <div class="flex items-center gap-2">
+            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md ${isEp ? 'bg-blue-500/20 text-blue-300' : 'bg-amber-500/20 text-amber-300'}">${isEp ? 'ÉPAULE' : 'POING'}</span>
+            <h2 class="text-xl font-extrabold text-white">${escapeHtml(lot.ref)}</h2>
+          </div>
+          <p class="text-sm font-semibold text-amber-300">${escapeHtml(lot.calibre || '')} ${lot.arme ? `• ${escapeHtml(lot.arme)}` : ''}</p>
+        </div>
+
+        <!-- Jauge Stock temps réel -->
+        <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-3.5 space-y-2.5">
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div><p class="text-[10px] uppercase text-slate-400 font-bold">Fabriquées</p><p class="text-lg font-extrabold text-white">${st.fab}</p></div>
+            <div><p class="text-[10px] uppercase text-slate-400 font-bold">Tirées</p><p class="text-lg font-extrabold text-blue-300">${st.totalTire}</p></div>
+            <div><p class="text-[10px] uppercase text-slate-400 font-bold">Restantes</p><p class="text-lg font-extrabold ${st.restant > 0 ? 'text-emerald-400' : 'text-rose-400'}">${st.restant}</p></div>
+          </div>
+          <div class="w-full h-2.5 bg-slate-950 rounded-full overflow-hidden">
+            <div class="h-full ${barColor} rounded-full" style="width:${st.pct}%"></div>
+          </div>
+        </div>
+
+        <!-- Bouton action rapide -->
+        <button type="button" onclick="quickAddTirFromLot('${lot.id}')"
+          class="w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-slate-950 font-extrabold text-sm shadow-lg transition">
+          + Enregistrer un tir sur ce lot
+        </button>
+
+        <!-- Recette complète -->
+        <div class="space-y-2">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Recette de rechargement</h3>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            ${recipeItem('Date', lot.date)}
+            ${recipeItem('Ogive', `${lot.ogive || ''} ${lot.masseOgive || ''}`.trim())}
+            ${recipeItem('Poudre', `${lot.poudre || ''} ${lot.massePoudre || ''}`.trim())}
+            ${recipeItem('Amorce', lot.amorce)}
+            ${recipeItem('Douille', lot.douille)}
+            ${recipeItem('LT (mm)', lot.lt)}
+            ${recipeItem('Réf. fabricant', lot.refFab)}
+            ${recipeItem('Sertissage', lot.sertissage)}
+            ${recipeItem('Dosage', lot.dosage)}
+            ${recipeItem('Pesée', lot.pesee)}
+            ${recipeItem('Photo', lot.photo)}
+          </div>
+          ${lot.obs ? `<div class="bg-slate-900 rounded-xl p-2.5 border border-slate-800 text-xs text-slate-300"><strong class="text-slate-400">Obs. :</strong> ${escapeHtml(lot.obs)}</div>` : ''}
+        </div>
+
+        <!-- Historique des utilisations -->
+        <div class="space-y-2">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Historique des utilisations (${st.tirs.length})</h3>
+          <div class="space-y-2">${tirsHtml}</div>
+        </div>
+      `;
+
+      document.getElementById('lotDetailModal').classList.remove('hidden');
+    }
+
+    function closeLotDetail() {
+      document.getElementById('lotDetailModal').classList.add('hidden');
+      activeDetailLotId = null;
+    }
+
+    function quickAddTirFromLot(lotId) {
+      closeLotDetail();
+      switchTab('new-tir');
+      document.getElementById('t_lotRef').value = lotId;
+      onTirLotSelected(lotId);
+    }
+
+    // =========================================================================
+    // ONGLET 2 : CRÉER / MODIFIER UN LOT
+    // =========================================================================
+    function setLotFormType(type) {
+      lotFormType = type;
+      const bEp = document.getElementById('lotTypeEpaule');
+      const bPo = document.getElementById('lotTypePoing');
+      if (type === 'EPAULE') {
+        bEp.className = 'px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-blue-500 text-slate-950';
+        bPo.className = 'px-2.5 py-1 rounded-lg text-[11px] font-extrabold text-slate-400';
+      } else {
+        bPo.className = 'px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-amber-500 text-slate-950';
+        bEp.className = 'px-2.5 py-1 rounded-lg text-[11px] font-extrabold text-slate-400';
+      }
+      if (!editingLotId) {
+        document.getElementById('l_ref').value = suggestNextRef(type);
+      }
+    }
+
+    function suggestNextRef(type) {
+      const prefix = type === 'EPAULE' ? 'AÉ-2026-' : 'AP-2026-';
+      let maxNum = 0;
+      db.lots.filter(l => l.type === type).forEach(l => {
+        if (l.ref && l.ref.startsWith(prefix)) {
+          const n = parseInt(l.ref.replace(prefix, ''), 10);
+          if (!isNaN(n) && n > maxNum) maxNum = n;
+        }
+      });
+      return `${prefix}${String(maxNum + 1).padStart(2, '0')}`;
+    }
+
+    function handleSaveLot(e) {
+      e.preventDefault();
+      const data = {
+        id: editingLotId || genId('lot'),
+        type: lotFormType,
+        ref: document.getElementById('l_ref').value.trim(),
+        date: document.getElementById('l_date').value,
+        calibre: document.getElementById('l_calibre').value.trim(),
+        arme: document.getElementById('l_arme').value.trim(),
+        qte: parseInt(document.getElementById('l_qte').value, 10) || 0,
+        amorce: document.getElementById('l_amorce').value.trim(),
+        douille: document.getElementById('l_douille').value.trim(),
+        ogive: document.getElementById('l_ogive').value.trim(),
+        masseOgive: document.getElementById('l_masseOgive').value.trim(),
+        refFab: document.getElementById('l_refFab').value.trim(),
+        lt: document.getElementById('l_lt').value.trim(),
+        poudre: document.getElementById('l_poudre').value.trim(),
+        massePoudre: document.getElementById('l_massePoudre').value.trim(),
+        dosage: document.getElementById('l_dosage').value.trim(),
+        pesee: document.getElementById('l_pesee').value.trim(),
+        sertissage: document.getElementById('l_sertissage').value.trim(),
+        photo: document.getElementById('l_photo').value.trim(),
+        obs: document.getElementById('l_obs').value.trim(),
+      };
+
+      if (editingLotId) {
+        const idx = db.lots.findIndex(l => l.id === editingLotId);
+        if (idx !== -1) db.lots[idx] = data;
+        showToast(`Lot ${data.ref} mis à jour`);
+        editingLotId = null;
+        document.getElementById('editLotBanner').classList.add('hidden');
+        document.getElementById('btnSaveLotLabel').textContent = 'Enregistrer le lot';
+      } else {
+        db.lots.unshift(data);
+        showToast(`Lot ${data.ref} créé`);
+      }
+
+      saveDB();
+      document.getElementById('lotForm').reset();
+      document.getElementById('l_date').value = new Date().toISOString().split('T')[0];
+      document.getElementById('l_ref').value = suggestNextRef(lotFormType);
+      switchTab('lots');
+    }
+
+    function startEditLot(id) {
+      const l = db.lots.find(x => x.id === id);
+      if (!l) return;
+      closeLotDetail();
+      editingLotId = id;
+      setLotFormType(l.type);
+      document.getElementById('l_ref').value = l.ref || '';
+      document.getElementById('l_date').value = l.date || '';
+      document.getElementById('l_calibre').value = l.calibre || '';
+      document.getElementById('l_arme').value = l.arme || '';
+      document.getElementById('l_qte').value = l.qte ?? '';
+      document.getElementById('l_amorce').value = l.amorce || '';
+      document.getElementById('l_douille').value = l.douille || '';
+      document.getElementById('l_ogive').value = l.ogive || '';
+      document.getElementById('l_masseOgive').value = l.masseOgive || '';
+      document.getElementById('l_refFab').value = l.refFab || '';
+      document.getElementById('l_lt').value = l.lt || '';
+      document.getElementById('l_poudre').value = l.poudre || '';
+      document.getElementById('l_massePoudre').value = l.massePoudre || '';
+      document.getElementById('l_dosage').value = l.dosage || '';
+      document.getElementById('l_pesee').value = l.pesee || '';
+      document.getElementById('l_sertissage').value = l.sertissage || '';
+      document.getElementById('l_photo').value = l.photo || '';
+      document.getElementById('l_obs').value = l.obs || '';
+      document.getElementById('editLotBannerRef').textContent = l.ref;
+      document.getElementById('editLotBanner').classList.remove('hidden');
+      document.getElementById('btnSaveLotLabel').textContent = 'Mettre à jour le lot';
+      switchTab('new-lot');
+    }
+
+    function cancelEditLot() {
+      editingLotId = null;
+      document.getElementById('editLotBanner').classList.add('hidden');
+      document.getElementById('btnSaveLotLabel').textContent = 'Enregistrer le lot';
+      document.getElementById('lotForm').reset();
+      document.getElementById('l_date').value = new Date().toISOString().split('T')[0];
+      document.getElementById('l_ref').value = suggestNextRef(lotFormType);
+    }
+
+    function requestDeleteLot(id) {
+      const lot = db.lots.find(x => x.id === id);
+      if (!lot) return;
+      openConfirm(`Supprimer ${lot.ref} ?`, 'Ce lot et toutes ses séances de tir associées seront supprimés.', () => {
+        db.lots = db.lots.filter(l => l.id !== id);
+        db.tirs = db.tirs.filter(t => t.lotId !== id);
+        saveDB();
+        closeLotDetail();
+        showToast('Lot supprimé');
+      });
+    }
+
+    // =========================================================================
+    // ONGLET 3 : ENREGISTRER / MODIFIER UNE SÉANCE DE TIR
+    // =========================================================================
+    function refreshTirLotDropdown() {
+      const sel = document.getElementById('t_lotRef');
+      const prev = sel.value;
+      const sorted = db.lots.slice().sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      sel.innerHTML = '<option value="">-- Choisir un lot --</option>' +
+        sorted.map(l => {
+          const st = getLotStats(l);
+          return `<option value="${l.id}">[${l.type === 'EPAULE' ? 'É' : 'P'}] ${escapeHtml(l.ref)} — ${escapeHtml(l.calibre)} (${st.restant} rest.)</option>`;
+        }).join('');
+      if (prev && db.lots.some(l => l.id === prev)) sel.value = prev;
+    }
+
+    function onTirLotSelected(lotId) {
+      const lot = db.lots.find(l => l.id === lotId);
+      const preview = document.getElementById('t_stockPreview');
+      if (!lot) {
+        preview.classList.add('hidden');
+        document.getElementById('t_wrap_visee').classList.add('hidden');
+        return;
+      }
+      const st = getLotStats(lot);
+      preview.classList.remove('hidden');
+      preview.innerHTML = `
+        <span class="font-bold text-slate-300">${escapeHtml(lot.calibre)} ${lot.poudre ? `• ${escapeHtml(lot.poudre)}` : ''}</span>
+        <span class="font-extrabold ${st.restant > 0 ? 'text-emerald-400' : 'text-rose-400'}">Stock : ${st.restant} / ${st.fab}</span>
+      `;
+      if (!editingTirId && lot.arme) {
+        document.getElementById('t_arme').value = lot.arme;
+      }
+      document.getElementById('t_wrap_visee').classList.toggle('hidden', lot.type !== 'POING');
+    }
+
+    function handleSaveTir(e) {
+      e.preventDefault();
+      const lotId = document.getElementById('t_lotRef').value;
+      if (!lotId) { showToast('Veuillez choisir un lot'); return; }
+
+      const data = {
+        id: editingTirId || genId('tir'),
+        lotId,
+        date: document.getElementById('t_date').value,
+        stand: document.getElementById('t_stand').value.trim(),
+        arme: document.getElementById('t_arme').value.trim(),
+        qte: parseInt(document.getElementById('t_qte').value, 10) || 0,
+        distance: document.getElementById('t_distance').value.trim(),
+        vitesse: document.getElementById('t_vitesse').value.trim(),
+        ecartMax: document.getElementById('t_ecartMax').value.trim(),
+        ecartType: document.getElementById('t_ecartType').value.trim(),
+        mesure: document.getElementById('t_mesure').value.trim(),
+        temp: document.getElementById('t_temp').value.trim(),
+        visee: document.getElementById('t_visee').value.trim(),
+        photo: document.getElementById('t_photo').value.trim(),
+        obs: document.getElementById('t_obs').value.trim(),
+      };
+
+      if (editingTirId) {
+        const idx = db.tirs.findIndex(t => t.id === editingTirId);
+        if (idx !== -1) db.tirs[idx] = data;
+        showToast('Séance modifiée');
+        editingTirId = null;
+        document.getElementById('editTirBanner').classList.add('hidden');
+        document.getElementById('btnSaveTirLabel').textContent = 'Enregistrer la séance';
+      } else {
+        db.tirs.push(data);
+        showToast('Séance enregistrée !');
+      }
+
+      saveDB();
+      document.getElementById('tirForm').reset();
+      document.getElementById('t_date').value = new Date().toISOString().split('T')[0];
+      document.getElementById('t_stockPreview').classList.add('hidden');
+      openLotDetail(lotId);
+    }
+
+    function startEditTir(id) {
+      const t = db.tirs.find(x => x.id === id);
+      if (!t) return;
+      closeLotDetail();
+      editingTirId = id;
+      switchTab('new-tir');
+      document.getElementById('t_lotRef').value = t.lotId;
+      onTirLotSelected(t.lotId);
+      document.getElementById('t_date').value = t.date || '';
+      document.getElementById('t_stand').value = t.stand || '';
+      document.getElementById('t_arme').value = t.arme || '';
+      document.getElementById('t_qte').value = t.qte ?? '';
+      document.getElementById('t_distance').value = t.distance || '';
+      document.getElementById('t_vitesse').value = t.vitesse || '';
+      document.getElementById('t_ecartMax').value = t.ecartMax || '';
+      document.getElementById('t_ecartType').value = t.ecartType || '';
+      document.getElementById('t_mesure').value = t.mesure || '';
+      document.getElementById('t_temp').value = t.temp || '';
+      document.getElementById('t_visee').value = t.visee || '';
+      document.getElementById('t_photo').value = t.photo || '';
+      document.getElementById('t_obs').value = t.obs || '';
+      document.getElementById('editTirBanner').classList.remove('hidden');
+      document.getElementById('btnSaveTirLabel').textContent = 'Mettre à jour la séance';
+    }
+
+    function cancelEditTir() {
+      editingTirId = null;
+      document.getElementById('editTirBanner').classList.add('hidden');
+      document.getElementById('btnSaveTirLabel').textContent = 'Enregistrer la séance';
+      document.getElementById('tirForm').reset();
+      document.getElementById('t_date').value = new Date().toISOString().split('T')[0];
+      document.getElementById('t_stockPreview').classList.add('hidden');
+    }
+
+    function requestDeleteTir(id) {
+      openConfirm('Supprimer cette séance ?', 'Le stock du lot sera automatiquement recalculé.', () => {
+        const lid = activeDetailLotId;
+        db.tirs = db.tirs.filter(t => t.id !== id);
+        saveDB();
+        if (lid) openLotDetail(lid);
+        showToast('Séance supprimée');
+      });
+    }
+
+    // =========================================================================
+    // IMPORT EXCEL (.xlsx / .xls) & CSV (via SheetJS)
+    // =========================================================================
+    function formatExcelDate(val) {
+      if (val === null || val === undefined || val === '') return '';
+      if (typeof val === 'number') {
+        // Conversion date Excel -> YYYY-MM-DD
+        const utcDays = Math.floor(val - 25569);
+        const d = new Date(utcDays * 86400 * 1000);
+        if (!isNaN(d.getTime())) return d.toISOString().split('T')[0];
+      }
+      const s = String(val).trim();
+      const frMatch = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
+      if (frMatch) {
+        let y = frMatch[3];
+        if (y.length === 2) y = '20' + y;
+        return `${y}-${frMatch[2].padStart(2, '0')}-${frMatch[1].padStart(2, '0')}`;
+      }
+      return s;
+    }
+
+    function handleImportFile(event, type) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: 'array' });
+          const sheet = workbook.Sheets[workbook.SheetNames[0]];
+          const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+
+          // Trouver la ligne d'en-tête contenant "Réf"
+          let startIdx = 1;
+          for (let i = 0; i < Math.min(rows.length, 10); i++) {
+            const first = String(rows[i][0] || '').toLowerCase();
+            if (first.includes('réf') || first.includes('ref')) { startIdx = i + 1; break; }
+          }
+
+          let importedLots = 0, importedTirs = 0;
+          let lastLotByRef = {};
+          db.lots.filter(l => l.type === type).forEach(l => { lastLotByRef[l.ref] = l; });
+
+          for (let i = startIdx; i < rows.length; i++) {
+            const r = rows[i];
+            if (!r || r.every(c => String(c).trim() === '')) continue;
+
+            const ref = String(r[0] || '').trim();
+            if (!ref) continue;
+
+            let lot = lastLotByRef[ref];
+            const rawQteLot = String(r[type === 'EPAULE' ? 15 : 14] || '').trim();
+            const isSuite = rawQteLot.toLowerCase().includes('suite');
+
+            if (!lot) {
+              lot = {
+                id: genId('lot'),
+                type,
+                ref,
+                date: formatExcelDate(r[1]),
+                arme: type === 'EPAULE' ? String(r[2] || '').trim() : String(r[19] || '').trim(),
+                calibre: String(r[type === 'EPAULE' ? 3 : 2] || '').trim(),
+                amorce: String(r[type === 'EPAULE' ? 4 : 3] || '').trim(),
+                douille: String(r[type === 'EPAULE' ? 5 : 4] || '').trim(),
+                ogive: String(r[type === 'EPAULE' ? 6 : 5] || '').trim(),
+                masseOgive: String(r[type === 'EPAULE' ? 7 : 6] || '').trim(),
+                refFab: String(r[type === 'EPAULE' ? 8 : 7] || '').trim(),
+                lt: String(r[type === 'EPAULE' ? 9 : 8] || '').trim(),
+                poudre: String(r[type === 'EPAULE' ? 10 : 9] || '').trim(),
+                massePoudre: String(r[type === 'EPAULE' ? 11 : 10] || '').trim(),
+                dosage: String(r[type === 'EPAULE' ? 12 : 11] || '').trim(),
+                pesee: String(r[type === 'EPAULE' ? 13 : 12] || '').trim(),
+                sertissage: String(r[type === 'EPAULE' ? 14 : 13] || '').trim(),
+                qte: isSuite ? 0 : (parseInt(rawQteLot, 10) || 0),
+                photo: String(r[type === 'EPAULE' ? 16 : 15] || '').trim(),
+                obs: String(r[type === 'EPAULE' ? 17 : 16] || '').trim(),
+              };
+              db.lots.push(lot);
+              lastLotByRef[ref] = lot;
+              importedLots++;
+            } else if (!isSuite && parseInt(rawQteLot, 10) > 0 && lot.qte === 0) {
+              lot.qte = parseInt(rawQteLot, 10);
+            }
+
+            // Séance de tir associée si au moins date, stand ou quantité tirée renseignée
+            const tDate = formatExcelDate(r[type === 'EPAULE' ? 18 : 17]);
+            const tStand = String(r[type === 'EPAULE' ? 19 : 18] || '').trim();
+            const tQte = parseInt(String(r[20] || '').trim(), 10) || 0;
+            const tObs = String(r[type === 'EPAULE' ? 28 : 29] || '').trim();
+            if (tDate || tStand || tQte > 0 || tObs) {
+              db.tirs.push({
+                id: genId('tir'),
+                lotId: lot.id,
+                date: tDate,
+                stand: tStand,
+                arme: type === 'EPAULE' ? String(r[2] || '').trim() : String(r[19] || '').trim(),
+                qte: tQte,
+                distance: String(r[21] || '').trim(),
+                vitesse: String(r[22] || '').trim(),
+                ecartMax: String(r[23] || '').trim(),
+                ecartType: String(r[24] || '').trim(),
+                mesure: String(r[25] || '').trim(),
+                temp: String(r[26] || '').trim(),
+                visee: type === 'POING' ? String(r[27] || '').trim() : '',
+                photo: String(r[type === 'EPAULE' ? 27 : 28] || '').trim(),
+                obs: tObs,
+              });
+              importedTirs++;
+            }
+          }
+
+          saveDB();
+          const msg = `✅ ${type} importé : ${importedLots} nouveau(x) lot(s) et ${importedTirs} séance(s) de tir.`;
+          const status = document.getElementById('importStatusMsg');
+          status.textContent = msg;
+          status.classList.remove('hidden');
+          showToast(msg);
+        } catch (err) {
+          showToast('Erreur lors de la lecture du fichier');
+        }
+        event.target.value = '';
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    // =========================================================================
+    // EXPORT CSV (UTF-8 BOM, SÉPARATEUR ;) — 29 col. ÉPAULE / 30 col. POING
+    // =========================================================================
+    function csvCell(val) {
+      const s = String(val ?? '').replace(/"/g, '""').replace(/\r?\n/g, ' ');
+      return (s.includes(';') || s.includes('"')) ? `"${s}"` : s;
+    }
+
+    function exportCSV(type) {
+      const lots = db.lots.filter(l => l.type === type);
+      if (lots.length === 0) {
+        showToast(`Aucun lot ${type} à exporter`);
+        return;
+      }
+      const headers = type === 'EPAULE' ? HEADERS_EPAULE : HEADERS_POING;
+      const lines = [headers.map(csvCell).join(';')];
+
+      lots.forEach(l => {
+        const tirs = getLotTirs(l.id);
+        if (tirs.length === 0) {
+          const row = type === 'EPAULE'
+            ? [l.ref, l.date, l.arme, l.calibre, l.amorce, l.douille, l.ogive, l.masseOgive, l.refFab, l.lt, l.poudre, l.massePoudre, l.dosage, l.pesee, l.sertissage, l.qte, l.photo, l.obs, '', '', '', '', '', '', '', '', '', '', '']
+            : [l.ref, l.date, l.calibre, l.amorce, l.douille, l.ogive, l.masseOgive, l.refFab, l.lt, l.poudre, l.massePoudre, l.dosage, l.pesee, l.sertissage, l.qte, l.photo, l.obs, '', '', l.arme, '', '', '', '', '', '', '', '', '', ''];
+          lines.push(row.map(csvCell).join(';'));
+        } else {
+          tirs.forEach((t, idx) => {
+            const qteLotCol = idx === 0 ? l.qte : 'Suite';
+            const row = type === 'EPAULE'
+              ? [l.ref, l.date, t.arme || l.arme, l.calibre, l.amorce, l.douille, l.ogive, l.masseOgive, l.refFab, l.lt, l.poudre, l.massePoudre, l.dosage, l.pesee, l.sertissage, qteLotCol, l.photo, l.obs, t.date, t.stand, t.qte, t.distance, t.vitesse, t.ecartMax, t.ecartType, t.mesure, t.temp, t.photo, t.obs]
+              : [l.ref, l.date, l.calibre, l.amorce, l.douille, l.ogive, l.masseOgive, l.refFab, l.lt, l.poudre, l.massePoudre, l.dosage, l.pesee, l.sertissage, qteLotCol, l.photo, l.obs, t.date, t.stand, t.arme || l.arme, t.qte, t.distance, t.vitesse, t.ecartMax, t.ecartType, t.mesure, t.temp, t.visee, t.photo, t.obs];
+            lines.push(row.map(csvCell).join(';'));
+          });
+        }
+      });
+
+      const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Registre_${type}_${new Date().toISOString().split('T')[0]}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`Export ${type} (.csv) prêt !`);
+    }
+
+    // =========================================================================
+    // SAUVEGARDE / RESTAURATION JSON
+    // =========================================================================
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Sauvegarde_Carnet_Tir_${new Date().toISOString().split('T')[0]}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Sauvegarde JSON téléchargée');
+    }
+
+    function importJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!Array.isArray(parsed.lots) || !Array.isArray(parsed.tirs)) throw new Error();
+          db = parsed;
+          saveDB();
+          showToast(`Restauré : ${db.lots.length} lots, ${db.tirs.length} tirs`);
+        } catch {
+          showToast('Fichier JSON invalide');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function confirmResetAll() {
+      openConfirm('Tout effacer ?', 'Tous les lots et séances stockés sur cet appareil seront supprimés.', () => {
+        db = { lots: [], tirs: [] };
+        saveDB();
+        showToast('Données effacées');
+      });
+    }
+
+    // =========================================================================
+    // NAVIGATION & UTILITAIRES
+    // =========================================================================
+    function switchTab(tab) {
+      ['lots', 'new-lot', 'new-tir', 'io'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+        const nav = document.getElementById('nav-' + t);
+        if (t === tab) {
+          nav.classList.add('text-amber-400', 'font-bold');
+          nav.classList.remove('text-slate-400', 'font-semibold');
+        } else {
+          nav.classList.remove('text-amber-400', 'font-bold');
+          nav.classList.add('text-slate-400', 'font-semibold');
+        }
+      });
+      if (tab === 'new-tir') refreshTirLotDropdown();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function genId(prefix) {
+      return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => t.classList.add('hidden'), 2800);
+    }
+
+    function openInstallModal() { document.getElementById('installModal').classList.remove('hidden'); }
+    function closeInstallModal() { document.getElementById('installModal').classList.add('hidden'); }
+
+    function openConfirm(title, message, cb) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      confirmCallback = cb;
+      document.getElementById('confirmModal').classList.remove('hidden');
+    }
+
+    function resolveConfirm(ok) {
+      document.getElementById('confirmModal').classList.add('hidden');
+      if (ok && typeof confirmCallback === 'function') confirmCallback();
+      confirmCallback = null;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[s]));
+    }
+  </script>
+</body>
+</html>
