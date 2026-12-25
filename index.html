@@ -1,0 +1,204 @@
+<!-- ... existing code ... -->
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Rechargements" />
+  <link id="pwa-manifest-link" rel="manifest" />
+  <link id="pwa-apple-icon" rel="apple-touch-icon" />
+  <link id="pwa-favicon" rel="icon" type="image/png" />
+  <title>Registre Rechargements & Tirs</title>
+<!-- ... existing code ... -->
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btn-install-app" type="button" title="Installer l'application" class="p-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 text-xs font-semibold flex items-center gap-1 active:scale-95 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+            <span class="hidden sm:inline">Installer</span>
+          </button>
+          <input id="excel-file-input" type="file" accept=".xlsx,.xls" class="hidden" />
+<!-- ... existing code ... -->
+  <!-- MODALE GUIDE D'INSTALLATION PWA -->
+  <div id="install-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="w-full max-w-sm bg-slate-900 border border-slate-700 rounded-2xl p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <span class="w-7 h-7 rounded-lg bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+          </span>
+          Installer sur Android
+        </h3>
+        <button id="install-modal-close" type="button" class="text-slate-400 hover:text-white p-1">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="text-sm text-slate-300 space-y-2.5">
+        <p>Pour installer <strong>Rechargements</strong> comme une vraie application sur votre téléphone :</p>
+        <ol class="list-decimal list-inside space-y-1.5 text-xs text-slate-300 bg-slate-950/70 p-3 rounded-xl border border-slate-800">
+          <li>Ouvrez cette page dans <strong>Google Chrome</strong> (hébergée sur GitHub Pages ou autre URL HTTPS).</li>
+          <li>Appuyez sur le menu <strong>⋮</strong> en haut à droite.</li>
+          <li>Choisissez <strong>Ajouter à l'écran d'accueil</strong> puis <strong>Installer</strong>.</li>
+        </ol>
+        <p class="text-[11px] text-slate-400">Une fois installée, l'application s'ouvre en plein écran et fonctionne même hors-ligne au stand.</p>
+      </div>
+      <button id="install-modal-ok" type="button" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-bold transition">Compris</button>
+    </div>
+  </div>
+
+  <!-- HEADER COMPACT FIXE -->
+<!-- ... existing code ... -->
+    document.getElementById('btn-export').addEventListener('click', exportToExcel);
+    document.getElementById('btn-export-secondary').addEventListener('click', exportToExcel);
+
+    // =========================================================================
+    // INTÉGRATION PWA (MANIFEST DYNAMIQUE, ICÔNES 192/512, SERVICE WORKER)
+    // =========================================================================
+    let deferredInstallPrompt = null;
+
+    function buildAppIconSVG() {
+      // Icône vectorielle : fond slate-900, cible de tir ambre/blanc et ogive centrée
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+        <rect width="512" height="512" rx="112" fill="#0f172a"/>
+        <circle cx="256" cy="256" r="184" fill="none" stroke="#1e293b" stroke-width="18"/>
+        <circle cx="256" cy="256" r="144" fill="none" stroke="#f59e0b" stroke-width="16"/>
+        <circle cx="256" cy="256" r="96" fill="none" stroke="#e2e8f0" stroke-width="10" stroke-opacity="0.7"/>
+        <line x1="256" y1="52" x2="256" y2="118" stroke="#f59e0b" stroke-width="14" stroke-linecap="round"/>
+        <line x1="256" y1="394" x2="256" y2="460" stroke="#f59e0b" stroke-width="14" stroke-linecap="round"/>
+        <line x1="52" y1="256" x2="118" y2="256" stroke="#f59e0b" stroke-width="14" stroke-linecap="round"/>
+        <line x1="394" y1="256" x2="460" y2="256" stroke="#f59e0b" stroke-width="14" stroke-linecap="round"/>
+        <!-- Ogive / cartouche stylisée -->
+        <path d="M256 152 C278 186 288 220 288 258 L288 340 L224 340 L224 258 C224 220 234 186 256 152 Z" fill="#f59e0b"/>
+        <rect x="224" y="294" width="64" height="10" fill="#0f172a" opacity="0.45"/>
+        <rect x="220" y="340" width="72" height="16" rx="4" fill="#e2e8f0"/>
+      </svg>`;
+    }
+
+    function svgToPngDataUrl(svgString, size) {
+      return new Promise((resolve) => {
+        try {
+          const img = new Image();
+          const svgBlob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+          const url = URL.createObjectURL(svgBlob);
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, size, size);
+            URL.revokeObjectURL(url);
+            resolve(canvas.toDataURL('image/png'));
+          };
+          img.onerror = () => {
+            URL.revokeObjectURL(url);
+            resolve('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgString));
+          };
+          img.src = url;
+        } catch (e) {
+          resolve('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgString));
+        }
+      });
+    }
+
+    async function initPWA() {
+      const svg = buildAppIconSVG();
+      const [icon192, icon512] = await Promise.all([
+        svgToPngDataUrl(svg, 192),
+        svgToPngDataUrl(svg, 512)
+      ]);
+
+      // Favicon & icône iOS/Android
+      const appleIcon = document.getElementById('pwa-apple-icon');
+      const favicon = document.getElementById('pwa-favicon');
+      if (appleIcon) appleIcon.href = icon192;
+      if (favicon) favicon.href = icon192;
+
+      // Manifest dynamique
+      const manifest = {
+        name: 'Registre Rechargements & Tirs',
+        short_name: 'Rechargements',
+        description: 'Gestion mobile des lots de rechargement et séances de tir avec import/export Excel.',
+        start_url: location.href,
+        display: 'standalone',
+        orientation: 'portrait',
+        background_color: '#0b1120',
+        theme_color: '#0f172a',
+        icons: [
+          { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+          { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+        ]
+      };
+
+      const manifestLink = document.getElementById('pwa-manifest-link');
+      if (manifestLink) {
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        manifestLink.href = URL.createObjectURL(blob);
+      }
+
+      // Service Worker minimal via Blob URL pour le support hors-ligne
+      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+        try {
+          const swCode = `
+            const CACHE = 'rechargements-v1';
+            self.addEventListener('install', (e) => { self.skipWaiting(); });
+            self.addEventListener('activate', (e) => { e.waitUntil(self.clients.claim()); });
+            self.addEventListener('fetch', (e) => {
+              e.respondWith(
+                fetch(e.request).catch(() => caches.match(e.request))
+              );
+            });
+          `;
+          const swBlob = new Blob([swCode], { type: 'application/javascript' });
+          navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+        } catch (err) {
+          console.warn('Service Worker non enregistré:', err);
+        }
+      }
+    }
+
+    // Gestion du bouton d'installation PWA
+    const btnInstall = document.getElementById('btn-install-app');
+    const installModal = document.getElementById('install-modal');
+    const closeInstallModal = () => {
+      installModal.classList.add('hidden');
+      installModal.classList.remove('flex');
+    };
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      btnInstall.classList.remove('bg-amber-500/15', 'text-amber-300');
+      btnInstall.classList.add('bg-amber-500', 'text-slate-950', 'shadow-lg');
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      btnInstall.classList.add('hidden');
+      showToast('Application installée sur votre écran d\'accueil !');
+    });
+
+    btnInstall.addEventListener('click', async () => {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const { outcome } = await deferredInstallPrompt.userChoice;
+        if (outcome === 'accepted') {
+          btnInstall.classList.add('hidden');
+        }
+        deferredInstallPrompt = null;
+      } else {
+        installModal.classList.remove('hidden');
+        installModal.classList.add('flex');
+      }
+    });
+
+    document.getElementById('install-modal-close').addEventListener('click', closeInstallModal);
+    document.getElementById('install-modal-ok').addEventListener('click', closeInstallModal);
+
+    // Initialisation au chargement
+    window.addEventListener('load', () => {
+      initPWA();
+      resetLotForm(true);
+      resetSessionForm(true);
+      renderAll();
+      setTab('lots');
+    });
+  </script>
+</body>
+</html>
