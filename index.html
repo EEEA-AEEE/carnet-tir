@@ -7,7 +7,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Rechargements" />
+  <meta name="apple-mobile-web-app-title" content="Registre Tir" />
   <link id="pwa-manifest-link" rel="manifest" />
   <link id="pwa-apple-icon" rel="apple-touch-icon" />
   <link id="pwa-favicon" rel="icon" type="image/png" />
@@ -56,18 +56,18 @@
       transition: border-color 0.15s, box-shadow 0.15s;
     }
     .field-input:focus {
-      border-color: #f59e0b;
-      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.2);
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
     }
     /* Sécurité padding bas pour barre de navigation fixe */
     .pb-safe-nav { padding-bottom: 5.5rem; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col bg-[#0b1120] text-slate-200 selection:bg-amber-500/30">
+<body class="min-h-screen flex flex-col bg-[#0f172a] text-slate-200 selection:bg-sky-500/30">
 
   <!-- TOAST DE NOTIFICATION -->
-  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-[60] hidden max-w-[92vw] px-4 py-2.5 rounded-xl bg-slate-900 border border-amber-500/50 text-amber-200 text-xs font-semibold shadow-2xl items-center gap-2 transition-all">
-    <span id="toast-dot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-[60] hidden max-w-[92vw] px-4 py-2.5 rounded-xl bg-slate-900 border border-sky-500/50 text-sky-200 text-xs font-semibold shadow-2xl items-center gap-2 transition-all">
+    <span id="toast-dot" class="w-2 h-2 rounded-full bg-sky-400 shrink-0"></span>
     <span id="toast-msg"></span>
   </div>
 
@@ -114,8 +114,8 @@
   <header class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-3 py-2.5">
     <div class="max-w-3xl mx-auto flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center shrink-0">
-          <svg class="w-5 h-5 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <div class="w-9 h-9 rounded-xl bg-sky-500/15 border border-sky-500/40 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="12" cy="12" r="8"/>
             <line x1="12" y1="2" x2="12" y2="6"/>
             <line x1="12" y1="18" x2="12" y2="22"/>
@@ -209,7 +209,12 @@
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="field-label" for="lot-ref">Réf. recharg. *</label>
-            <input id="lot-ref" type="text" required class="field-input font-semibold text-amber-300" placeholder="AP-2026-01" />
+            <div class="flex gap-1.5">
+              <input id="lot-ref" type="text" required class="field-input font-semibold text-sky-300" placeholder="AP-2026-01" />
+              <button id="btn-auto-ref" type="button" title="Recalculer le prochain numéro disponible" class="px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sky-400 shrink-0 active:scale-95 transition flex items-center justify-center">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+              </button>
+            </div>
           </div>
           <div>
             <label class="field-label" for="lot-date">Date *</label>
@@ -219,17 +224,83 @@
 
         <div id="lot-arme-wrap" class="hidden">
           <label class="field-label" for="lot-arme">Arme (Armes d'épaule)</label>
-          <input id="lot-arme" type="text" class="field-input" placeholder="Ex: Tikka T3x, AR-15..." />
+          <input id="lot-arme" type="text" list="dl-lot-arme" autocomplete="on" class="field-input" placeholder="Ex: Tikka T3x, AR-15..." />
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="field-label" for="lot-calibre">Calibre *</label>
-            <input id="lot-calibre" type="text" required class="field-input" placeholder="9x19, .308 Win..." />
+            <input id="lot-calibre" type="text" list="dl-lot-calibre" autocomplete="on" required class="field-input" placeholder="9x19, .308 Win..." />
           </div>
           <div>
             <label class="field-label" for="lot-quantite">Quantité rechargée *</label>
             <input id="lot-quantite" type="number" min="0" step="1" required class="field-input" placeholder="100" />
+          </div>
+        </div>
+
+        <div class="border-t border-slate-800 pt-3 grid grid-cols-2 gap-3">
+          <div>
+            <label class="field-label" for="lot-amorce">Amorce</label>
+            <input id="lot-amorce" type="text" list="dl-lot-amorce" autocomplete="on" class="field-input" placeholder="CCI 500, Murom..." />
+          </div>
+          <div>
+            <label class="field-label" for="lot-douille">Douille</label>
+            <input id="lot-douille" type="text" list="dl-lot-douille" autocomplete="on" class="field-input" placeholder="GECO, Lapua..." />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="field-label" for="lot-ogive">Ogive</label>
+            <input id="lot-ogive" type="text" list="dl-lot-ogive" autocomplete="on" class="field-input" placeholder="FMJ, HPBT..." />
+          </div>
+          <div>
+            <label class="field-label" for="lot-ogive-masse">Masse ogive</label>
+            <input id="lot-ogive-masse" type="text" list="dl-lot-ogive-masse" autocomplete="on" class="field-input" placeholder="124 gr / 8,0 g" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="field-label" for="lot-ref-fab">Réf. fabricant</label>
+            <input id="lot-ref-fab" type="text" list="dl-lot-ref-fab" autocomplete="on" class="field-input" placeholder="Réf. catalogue" />
+          </div>
+          <div>
+            <label class="field-label" for="lot-lt">LT (Longueur totale)</label>
+            <input id="lot-lt" type="text" list="dl-lot-lt" autocomplete="on" class="field-input" placeholder="29,00 mm" />
+          </div>
+        </div>
+
+        <div class="border-t border-slate-800 pt-3 grid grid-cols-2 gap-3">
+          <div>
+            <label class="field-label" for="lot-poudre">Poudre</label>
+            <input id="lot-poudre" type="text" list="dl-lot-poudre" autocomplete="on" class="field-input" placeholder="Vectan Ba9, N140..." />
+          </div>
+          <div>
+            <label class="field-label" for="lot-poudre-masse">Masse poudre</label>
+            <input id="lot-poudre-masse" type="text" list="dl-lot-poudre-masse" autocomplete="on" class="field-input" placeholder="0,30 g / 4,6 gr" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="field-label" for="lot-recalibrage">Recalibrage</label>
+            <input id="lot-recalibrage" type="text" list="dl-lot-recalibrage" autocomplete="on" class="field-input" placeholder="Intégral / Collet" />
+          </div>
+          <div>
+            <label class="field-label" for="lot-pesee">Pesée</label>
+            <input id="lot-pesee" type="text" list="dl-lot-pesee" autocomplete="on" class="field-input" placeholder="Électronique / Doseuse" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="field-label" for="lot-doseuse">Doseuse</label>
+            <input id="lot-doseuse" type="text" list="dl-lot-doseuse" autocomplete="on" class="field-input" placeholder="Modèle / Réglage" />
+          </div>
+          <div>
+            <label class="field-label" for="lot-sertissage">Sertissage</label>
+            <input id="lot-sertissage" type="text" list="dl-lot-sertissage" autocomplete="on" class="field-input" placeholder="Léger / Moyen / Non" />
           </div>
         </div>
 
@@ -338,8 +409,56 @@
           </div>
           <div>
             <label class="field-label" for="session-stand">Stand</label>
-            <input id="session-stand" type="text" class="field-input" placeholder="Nom du stand" />
+            <input id="session-stand" type="text" list="dl-session-stand" autocomplete="on" class="field-input" placeholder="Nom du stand" />
           </div>
+        </div>
+
+        <div id="session-arme-wrap">
+          <label class="field-label" for="session-arme">Arme (Armes de poing)</label>
+          <input id="session-arme" type="text" list="dl-session-arme" autocomplete="on" class="field-input" placeholder="Ex: CZ 75 Shadow 2, Glock 17..." />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="field-label" for="session-qty">Quantité tirée *</label>
+            <input id="session-qty" type="number" min="0" step="1" required class="field-input" placeholder="50" />
+          </div>
+          <div>
+            <label class="field-label" for="session-distance">Distance (m)</label>
+            <input id="session-distance" type="text" list="dl-session-distance" autocomplete="on" class="field-input" placeholder="25 m / 100 m" />
+          </div>
+        </div>
+
+        <div class="border-t border-slate-800 pt-3 grid grid-cols-3 gap-2">
+          <div>
+            <label class="field-label" for="session-vitesse">Vitesse</label>
+            <input id="session-vitesse" type="text" list="dl-session-vitesse" autocomplete="on" class="field-input" placeholder="m/s" />
+          </div>
+          <div>
+            <label class="field-label" for="session-ecart-max">Écart max.</label>
+            <input id="session-ecart-max" type="text" list="dl-session-ecart-max" autocomplete="on" class="field-input" placeholder="ES" />
+          </div>
+          <div>
+            <label class="field-label" for="session-ecart-type">Ecart type</label>
+            <input id="session-ecart-type" type="text" list="dl-session-ecart-type" autocomplete="on" class="field-input" placeholder="SD" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="field-label" for="session-mesure">Mesure</label>
+            <input id="session-mesure" type="text" list="dl-session-mesure" autocomplete="on" class="field-input" placeholder="Chrono / Labradar..." />
+          </div>
+          <div>
+            <label class="field-label" for="session-temp">Temp.</label>
+            <input id="session-temp" type="text" list="dl-session-temp" autocomplete="on" class="field-input" placeholder="18 °C" />
+          </div>
+        </div>
+
+        <div id="session-visee-wrap">
+          <label class="field-label" for="session-visee">Visée</label>
+          <input id="session-visee" type="text" list="dl-session-visee" autocomplete="on" class="field-input" placeholder="Point visé / Plein centre..." />
+        </div>
         </div>
 
         <div id="session-arme-wrap">
@@ -432,8 +551,8 @@
         </button>
       </div>
     </section>
-
-  </main>
+  <!-- CONTENEUR DYNAMIQUE POUR LES DATALISTS D'AUTOCOMPLÉTION -->
+  <div id="datalists-container" class="hidden"></div>
 
   <!-- BARRE DE NAVIGATION INFÉRIEURE -->
   <nav class="fixed bottom-0 inset-x-0 z-30 bg-slate-900/95 backdrop-blur border-t border-slate-800 px-2 py-1.5">
@@ -459,209 +578,79 @@
 
   <script>
     // =========================================================================
-    // CONFIGURATION DES ONGLETS & COLONNES EXACTES DU FICHIER EXCEL
+    // AUTOCOMPLÉTION DYNAMIQUE (<datalist>)
     // =========================================================================
-    const SHEET_POING = 'Armes de poing';
-    const SHEET_EPAULE = "Armes d'épaule";
+    const AUTOCOMPLETE_DEFAULTS = {
+      calibrePoing: ['9x19', '.38 Special', '.357 Magnum', '.45 ACP', '10mm Auto', '.40 S&W', '.380 ACP', '.22 LR'],
+      calibreEpaule: ['.223 Rem', '5.56x45', '.300 BLK', '.308 Win', '6.5 Creedmoor', '7.62x39', '.30-06', '.22 LR'],
+      amorce: ['CCI 500', 'CCI 550', 'CCI 400', 'CCI 200', 'CCI 41', 'Federal 100', 'Federal 210', 'Murom KVB-9', 'Murom KVB-223', 'Fiocchi SP', 'RWS 4033', 'S&B SP'],
+      douille: ['GECO', 'Lapua', 'Sellier & Bellot', 'CBC', 'Magtech', 'PPU', 'Starline', 'Norma', 'Fiocchi', 'Hornady', 'Remington'],
+      ogive: ['FMJ', 'FMJ RN', 'HPBT', 'BTHP', 'SP', 'WC', 'SWC', 'TMJ', 'RN', 'LOS Cuivrée', 'Alsa Pro', 'CamPro'],
+      poudre: ['Vectan Ba9', 'Vectan Ba9 1/2', 'Vectan Ba10', 'Vectan A1', 'Vectan AS', 'Vectan SP3', 'Vihtavuori N320', 'Vihtavuori N340', 'Vihtavuori N110', 'Vihtavuori N133', 'Vihtavuori N140', 'Vihtavuori N150', 'RS12', 'RS20', 'RS40', 'RS52', 'D060', 'D073.4'],
+      recalibrage: ['Intégral', 'Collet', 'Partiel'],
+      pesee: ['Électronique', 'Doseuse', 'Balance à fléau', 'Manuelle'],
+      doseuse: ['Lee Auto-Drum', 'Dillon', 'RCBS Uniflow', 'Hornady LNL', 'Lyman', 'Égreneur'],
+      sertissage: ['Non', 'Léger', 'Moyen', 'Fort', 'Lee Factory Crimp'],
+      stand: ['Magny', 'Stand 25 m', 'Stand 50 m', 'Stand 100 m', 'Stand 200 m'],
+      distance: ['10 m', '15 m', '25 m', '50 m', '100 m', '200 m', '300 m'],
+      mesure: ['Labradar', 'Garmin Xero C1', 'Magnetospeed', 'Chrony', '10 coups', '5 coups'],
+      visee: ['Plein centre', 'Sous le visuel', 'Point visé point touché', 'Point rouge', 'Optique', 'Visée ouverte']
+    };
 
-    const COLS_POING = [
-      'Réf. recharg.', 'Date', 'Calibre', 'Amorce', 'Douille', 'Ogive', 'Masse',
-      'Réf. fabricant', 'LT', 'Poudre', 'Masse.1', 'Recalibrage', 'Pesée',
-      'Doseuse', 'Sertissage', 'Quantité', 'Photo', 'Observations',
-      'Date.1', 'Stand', 'Arme', 'Quantité.1', 'Distance', 'Vitesse',
-      'Écart max.', 'Ecart type', 'Mesure', 'Temp.', 'Visée', 'Photo.1', 'Observations.1'
-    ];
+    function uniqueSorted(values) {
+      const seen = new Map();
+      values.forEach(v => {
+        const s = String(v ?? '').trim();
+        if (!s) return;
+        const key = s.toLowerCase();
+        if (!seen.has(key)) seen.set(key, s);
+      });
+      return Array.from(seen.values()).sort((a, b) => a.localeCompare(b, 'fr', { numeric: true, sensitivity: 'base' }));
+    }
 
-    const COLS_EPAULE = [
-      'Réf. recharg.', 'Date', 'Arme', 'Calibre', 'Amorce', 'Douille', 'Ogive', 'Masse',
-      'Réf. fabricant', 'LT', 'Poudre', 'Masse.1', 'Recalibrage', 'Pesée',
-      'Doseuse', 'Sertissage', 'Quantité', 'Photo', 'Observations',
-      'Date.1', 'Stand', 'Quantité.1', 'Distance', 'Vitesse',
-      'Écart max.', 'Ecart type', 'Mesure', 'Temp', 'Photo.1', 'Résultats'
-    ];
+    function updateDatalists() {
+      const container = document.getElementById('datalists-container');
+      if (!container) return;
 
-    const STORAGE_KEY = 'registre_rechargements_tirs_v1';
+      const curLots = state[currentCategory].lots;
+      const curSessions = state[currentCategory].sessions;
+      const allLots = [...state.poing.lots, ...state.epaule.lots];
+      const allSessions = [...state.poing.sessions, ...state.epaule.sessions];
 
-    let state = loadState();
-    let currentCategory = 'poing'; // 'poing' | 'epaule'
-    let currentTab = 'lots';
-
-    // =========================================================================
-    // UTILITAIRES GÉNÉRAUX & PERSISTANCE
-    // =========================================================================
-    function defaultState() {
-      return {
-        poing: { lots: [], sessions: [] },
-        epaule: { lots: [], sessions: [] }
+      const map = {
+        'dl-lot-arme': uniqueSorted(curLots.map(l => l.arme)),
+        'dl-lot-calibre': uniqueSorted([
+          ...(currentCategory === 'poing' ? AUTOCOMPLETE_DEFAULTS.calibrePoing : AUTOCOMPLETE_DEFAULTS.calibreEpaule),
+          ...curLots.map(l => l.calibre)
+        ]),
+        'dl-lot-amorce': uniqueSorted([...AUTOCOMPLETE_DEFAULTS.amorce, ...allLots.map(l => l.amorce)]),
+        'dl-lot-douille': uniqueSorted([...AUTOCOMPLETE_DEFAULTS.douille, ...allLots.map(l => l.douille)]),
+        'dl-lot-ogive': uniqueSorted([...AUTOCOMPLETE_DEFAULTS.ogive, ...allLots.map(l => l.ogive)]),
+        'dl-lot-ogive-masse': uniqueSorted(allLots.map(l => l.ogiveMasse)),
+        'dl-lot-ref-fab': uniqueSorted(allLots.map(l => l.refFabricant)),
+        'dl-lot-lt': uniqueSorted(curLots.map(l => l.lt)),
+        'dl-lot-poudre': uniqueSorted([...AUTOCOMPLETE_DEFAULTS.poudre, ...allLots.map(l => l.poudre)]),
+        'dl-lot-poudre-masse': uniqueSorted(curLots.map(l => l.poudreMasse)),
+        'dl-lot-recalibrage': uniqueSorted([...AUTOCOMPLETE_DEFAULTS.recalibrage, ...allLots.map(l => l.recalibrage)]),
+        'dl-lot-pesee': uniqueSorted([...AUTOCOMPLETE_DEFAULTS.pesee, ...allLots.map(l => l.pesee)]),
+        'dl-lot-doseuse': uniqueSorted([...AUTOCOMPLETE_DEFAULTS.doseuse, ...allLots.map(l => l.doseuse)]),
+        'dl-lot-sertissage': uniqueSorted([...AUTOCOMPLETE_DEFAULTS.sertissage, ...allLots.map(l => l.sertissage)]),
+        'dl-session-stand': uniqueSorted([...AUTOCOMPLETE_DEFAULTS.stand, ...allSessions.map(s => s.stand)]),
+        'dl-session-arme': uniqueSorted(curSessions.map(s => s.arme)),
+        'dl-session-distance': uniqueSorted([...AUTOCOMPLETE_DEFAULTS.distance, ...allSessions.map(s => s.distance)]),
+        'dl-session-vitesse': uniqueSorted(curSessions.map(s => s.vitesse)),
+        'dl-session-ecart-max': uniqueSorted(curSessions.map(s => s.ecartMax)),
+        'dl-session-ecart-type': uniqueSorted(curSessions.map(s => s.ecartType)),
+        'dl-session-mesure': uniqueSorted([...AUTOCOMPLETE_DEFAULTS.mesure, ...allSessions.map(s => s.mesure)]),
+        'dl-session-temp': uniqueSorted(allSessions.map(s => s.temp)),
+        'dl-session-visee': uniqueSorted([...AUTOCOMPLETE_DEFAULTS.visee, ...allSessions.map(s => s.visee)])
       };
-    }
 
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return defaultState();
-        const parsed = JSON.parse(raw);
-        if (!parsed.poing) parsed.poing = { lots: [], sessions: [] };
-        if (!parsed.epaule) parsed.epaule = { lots: [], sessions: [] };
-        return parsed;
-      } catch (e) {
-        return defaultState();
-      }
-    }
-
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {
-        showToast('Erreur de sauvegarde locale', true);
-      }
-    }
-
-    function uid(prefix) {
-      return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-    }
-
-    function todayISO() {
-      return new Date().toISOString().slice(0, 10);
-    }
-
-    function parseNum(val) {
-      if (val === null || val === undefined || val === '') return 0;
-      const n = parseFloat(String(val).replace(',', '.'));
-      return isNaN(n) ? 0 : n;
-    }
-
-    function escapeHtml(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function nextLotRef(cat) {
-      const year = new Date().getFullYear();
-      const prefix = cat === 'poing' ? `AP-${year}-` : `AÉ-${year}-`;
-      const existing = state[cat].lots
-        .map(l => l.ref || '')
-        .filter(r => r.startsWith(prefix))
-        .map(r => parseInt(r.slice(prefix.length), 10))
-        .filter(n => !isNaN(n));
-      const max = existing.length ? Math.max(...existing) : 0;
-      return `${prefix}${String(max + 1).padStart(2, '0')}`;
-    }
-
-    function getLotUsedQty(cat, lotId) {
-      return state[cat].sessions
-        .filter(s => s.lotId === lotId)
-        .reduce((sum, s) => sum + parseNum(s.quantite), 0);
-    }
-
-    function getLotRemaining(cat, lot) {
-      return parseNum(lot.quantite) - getLotUsedQty(cat, lot.id);
-    }
-
-    let toastTimer = null;
-    function showToast(msg, isError = false) {
-      const el = document.getElementById('toast');
-      const dot = document.getElementById('toast-dot');
-      document.getElementById('toast-msg').textContent = msg;
-      dot.className = `w-2 h-2 rounded-full shrink-0 ${isError ? 'bg-rose-400' : 'bg-amber-400'}`;
-      el.classList.remove('hidden');
-      el.classList.add('flex');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        el.classList.add('hidden');
-        el.classList.remove('flex');
-      }, 2800);
-    }
-
-    function showConfirm(title, message) {
-      return new Promise((resolve) => {
-        const modal = document.getElementById('confirm-modal');
-        document.getElementById('confirm-title').textContent = title;
-        document.getElementById('confirm-message').textContent = message;
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-
-        const cleanup = (result) => {
-          modal.classList.add('hidden');
-          modal.classList.remove('flex');
-          okBtn.removeEventListener('click', onOk);
-          cancelBtn.removeEventListener('click', onCancel);
-          resolve(result);
-        };
-        const onOk = () => cleanup(true);
-        const onCancel = () => cleanup(false);
-        const okBtn = document.getElementById('confirm-ok');
-        const cancelBtn = document.getElementById('confirm-cancel');
-        okBtn.addEventListener('click', onOk);
-        cancelBtn.addEventListener('click', onCancel);
-      });
-    }
-
-    // Conversion date Excel (numéro de série, DD/MM/YYYY ou YYYY-MM-DD) -> YYYY-MM-DD
-    function normalizeDate(val) {
-      if (!val && val !== 0) return '';
-      if (typeof val === 'number') {
-        const utcDays = Math.floor(val - 25569);
-        const d = new Date(utcDays * 86400 * 1000);
-        if (!isNaN(d.getTime())) return d.toISOString().slice(0, 10);
-      }
-      const s = String(val).trim();
-      if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
-      const m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
-      if (m) {
-        const day = m[1].padStart(2, '0');
-        const month = m[2].padStart(2, '0');
-        const year = m[3].length === 2 ? `20${m[3]}` : m[3];
-        return `${year}-${month}-${day}`;
-      }
-      return s;
-    }
-
-    // =========================================================================
-    // NAVIGATION & CATÉGORIES
-    // =========================================================================
-    function setCategory(cat) {
-      currentCategory = cat;
-      const btnPoing = document.getElementById('cat-poing');
-      const btnEpaule = document.getElementById('cat-epaule');
-      if (cat === 'poing') {
-        btnPoing.className = 'py-1.5 px-2 rounded-lg text-xs font-bold transition bg-amber-500 text-slate-950 shadow';
-        btnEpaule.className = 'py-1.5 px-2 rounded-lg text-xs font-bold transition text-slate-400 hover:text-slate-200';
-        document.getElementById('lot-arme-wrap').classList.add('hidden');
-        document.getElementById('session-arme-wrap').classList.remove('hidden');
-        document.getElementById('session-visee-wrap').classList.remove('hidden');
-        document.getElementById('session-obs-label').textContent = 'Observations';
-        document.getElementById('excel-sheet-label').textContent = SHEET_POING;
-      } else {
-        btnEpaule.className = 'py-1.5 px-2 rounded-lg text-xs font-bold transition bg-amber-500 text-slate-950 shadow';
-        btnPoing.className = 'py-1.5 px-2 rounded-lg text-xs font-bold transition text-slate-400 hover:text-slate-200';
-        document.getElementById('lot-arme-wrap').classList.remove('hidden');
-        document.getElementById('session-arme-wrap').classList.add('hidden');
-        document.getElementById('session-visee-wrap').classList.add('hidden');
-        document.getElementById('session-obs-label').textContent = 'Résultats';
-        document.getElementById('excel-sheet-label').textContent = SHEET_EPAULE;
-      }
-      resetLotForm(true);
-      resetSessionForm(true);
-      renderAll();
-    }
-
-    function setTab(tab) {
-      currentTab = tab;
-      ['lots', 'lot-form', 'session-form', 'excel'].forEach(t => {
-        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
-      });
-      document.querySelectorAll('.nav-btn').forEach(btn => {
-        const active = btn.dataset.tab === tab;
-        btn.className = active
-          ? 'nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-amber-400 bg-amber-500/10 transition'
-          : 'nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-slate-200 transition';
-      });
-      if (tab === 'session-form') populateSessionLotSelect();
-      if (tab === 'excel') renderExcelPreview();
+      container.innerHTML = Object.entries(map).map(([id, opts]) => `
+        <datalist id="${id}">
+          ${opts.map(v => `<option value="${escapeHtml(v)}"></option>`).join('')}
+        </datalist>
+      `).join('');
     }
 
     // =========================================================================
@@ -677,6 +666,7 @@
       document.getElementById('kpi-stock').textContent = totalStock;
       document.getElementById('kpi-sessions').textContent = catData.sessions.length;
 
+      updateDatalists();
       renderLotsList();
       populateSessionLotSelect();
       if (currentTab === 'excel') renderExcelPreview();
@@ -902,8 +892,9 @@
     function resetLotForm(silent = false) {
       document.getElementById('lot-form').reset();
       document.getElementById('lot-edit-id').value = '';
-      document.getElementById('lot-ref').value = nextLotRef(currentCategory);
-      document.getElementById('lot-date').value = todayISO();
+      const today = todayISO();
+      document.getElementById('lot-date').value = today;
+      document.getElementById('lot-ref').value = nextLotRef(currentCategory, today);
       document.getElementById('lot-form-title').textContent = 'Nouveau lot de rechargement';
       if (!silent) showToast('Formulaire lot réinitialisé');
     }
@@ -1282,8 +1273,21 @@
     document.getElementById('btn-reset-lot').addEventListener('click', () => resetLotForm(false));
     document.getElementById('btn-reset-session').addEventListener('click', () => resetSessionForm(false));
 
-    document.getElementById('btn-import').addEventListener('click', () => {
-      document.getElementById('excel-file-input').click();
+    // Recalcul automatique de la référence quand la date du nouveau lot change (ex: 2026 -> 2027)
+    document.getElementById('lot-date').addEventListener('change', (e) => {
+      const editId = document.getElementById('lot-edit-id').value;
+      if (!editId) {
+        const newRef = nextLotRef(currentCategory, e.target.value);
+        document.getElementById('lot-ref').value = newRef;
+      }
+    });
+
+    // Bouton de recalcul manuel de la prochaine référence disponible
+    document.getElementById('btn-auto-ref').addEventListener('click', () => {
+      const dateVal = document.getElementById('lot-date').value || todayISO();
+      const newRef = nextLotRef(currentCategory, dateVal);
+      document.getElementById('lot-ref').value = newRef;
+      showToast(`Référence recalculée : ${newRef}`);
     });
     document.getElementById('excel-file-input').addEventListener('change', (e) => {
       handleExcelImport(e.target.files[0]);
@@ -1363,12 +1367,12 @@
 
       const manifest = {
         name: 'Registre Rechargements & Tirs',
-        short_name: 'Rechargements',
+        short_name: 'Registre Tir',
         description: 'Gestion mobile des lots de rechargement et séances de tir avec import/export Excel.',
         start_url: location.href,
         display: 'standalone',
         orientation: 'portrait',
-        background_color: '#0b1120',
+        background_color: '#0f172a',
         theme_color: '#0f172a',
         icons: [
           { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
