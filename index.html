@@ -18,6 +18,7 @@
       --accent: #38bdf8;
       --accent-hover: #0ea5e9;
       --danger: #ef4444;
+      --warning: #f59e0b;
       --success: #22c55e;
       --radius: 12px;
     }
@@ -45,21 +46,45 @@
     .tabs {
       display: flex;
       gap: 0.5rem;
-      margin-bottom: 1rem;
+      margin-bottom: 0.75rem;
     }
     .tab-btn {
       flex: 1;
-      padding: 0.7rem;
-      border: none;
+      padding: 0.75rem 0.5rem;
+      border: 1px solid var(--surface-2);
       border-radius: var(--radius);
       background: var(--surface);
       color: var(--muted);
-      font-weight: 600;
+      font-weight: 700;
+      font-size: 0.85rem;
+      letter-spacing: 0.03em;
       cursor: pointer;
     }
     .tab-btn.active {
       background: var(--accent);
       color: #0f172a;
+      border-color: var(--accent);
+    }
+    .subtabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    .subtab-btn {
+      flex: 1;
+      padding: 0.55rem;
+      border: 1px solid var(--surface-2);
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .subtab-btn.active {
+      background: var(--surface-2);
+      color: var(--text);
+      border-color: var(--accent);
     }
     .card {
       background: var(--surface);
@@ -109,8 +134,11 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 0.5rem;
       margin-bottom: 0.35rem;
+      flex-wrap: wrap;
     }
+    .badges { display: flex; gap: 0.35rem; align-items: center; flex-wrap: wrap; }
     .badge {
       background: var(--surface-2);
       color: var(--accent);
@@ -118,6 +146,17 @@
       border-radius: 6px;
       font-size: 0.75rem;
       font-weight: 600;
+    }
+    .badge-stock {
+      color: #0f172a;
+      background: var(--success);
+    }
+    .badge-stock.low {
+      background: var(--warning);
+    }
+    .badge-stock.empty {
+      background: var(--danger);
+      color: #fff;
     }
     .meta { font-size: 0.85rem; color: var(--muted); }
     .hidden { display: none; }
@@ -137,15 +176,22 @@
   </header>
 
   <div class="container">
+    <!-- ONGLETS PRINCIPAUX : ARMES DE POING / ARMES D'EPAULE -->
     <div class="tabs">
-      <button class="tab-btn active" onclick="switchTab('seances', this)">Séances de tir</button>
-      <button class="tab-btn" onclick="switchTab('lots', this)">Lots rechargement</button>
+      <button class="tab-btn active" onclick="switchCategory('poing', this)">ARMES DE POING</button>
+      <button class="tab-btn" onclick="switchCategory('epaule', this)">ARMES D'ÉPAULE</button>
     </div>
 
-    <!-- ONGLET SEANCES -->
+    <!-- SOUS-ONGLETS : SEANCES / LOTS -->
+    <div class="subtabs">
+      <button class="subtab-btn active" id="subbtn-seances" onclick="switchSubTab('seances')">Séances de tir</button>
+      <button class="subtab-btn" id="subbtn-lots" onclick="switchSubTab('lots')">Lots rechargement</button>
+    </div>
+
+    <!-- SECTION SEANCES -->
     <div id="tab-seances">
       <div class="card">
-        <h2>Nouvelle séance</h2>
+        <h2>Nouvelle séance — <span id="label-cat-seance">Armes de poing</span></h2>
         <form id="form-seance">
           <div class="grid">
             <div>
@@ -154,11 +200,11 @@
             </div>
             <div>
               <label>Stand / Lieu</label>
-              <input type="text" id="s-lieu" placeholder="Ex: Stand 100 m" />
+              <input type="text" id="s-lieu" placeholder="Ex: Stand 25 m / 100 m" />
             </div>
             <div>
               <label>Arme &amp; Calibre</label>
-              <input type="text" id="s-calibre" placeholder="Ex: .300 BLK / 10mm Auto" required />
+              <input type="text" id="s-calibre" placeholder="Ex: Glock 40 - 10mm Auto" required />
             </div>
             <div>
               <label>Distance (m)</label>
@@ -171,8 +217,12 @@
               </select>
             </div>
             <div>
-              <label>Nb coups / Groupement</label>
-              <input type="text" id="s-groupement" placeholder="Ex: 10 coups / H+L 35mm" />
+              <label>Nb de coups tirés (déduit du stock)</label>
+              <input type="number" id="s-nb-coups" min="0" step="1" placeholder="Ex: 50" />
+            </div>
+            <div style="grid-column: 1 / -1;">
+              <label>Groupement / Résultat</label>
+              <input type="text" id="s-groupement" placeholder="Ex: H+L 35mm" />
             </div>
           </div>
           <div style="margin-top:0.65rem;">
@@ -189,35 +239,39 @@
       </div>
     </div>
 
-    <!-- ONGLET LOTS -->
+    <!-- SECTION LOTS -->
     <div id="tab-lots" class="hidden">
       <div class="card">
-        <h2>Nouveau lot de rechargement</h2>
+        <h2>Nouveau lot — <span id="label-cat-lot">Armes de poing</span></h2>
         <form id="form-lot">
           <div class="grid">
             <div>
               <label>Numéro / Nom du lot</label>
-              <input type="text" id="l-nom" placeholder="Ex: 300BLK-2026-01" required />
+              <input type="text" id="l-nom" placeholder="Ex: 10MM-2026-01" required />
             </div>
             <div>
               <label>Calibre</label>
-              <input type="text" id="l-calibre" placeholder="Ex: .300 AAC Blackout" required />
+              <input type="text" id="l-calibre" placeholder="Ex: 10mm Auto" required />
+            </div>
+            <div>
+              <label>Quantité initiale (cartouches)</label>
+              <input type="number" id="l-qte-init" min="0" step="1" placeholder="Ex: 100" required />
             </div>
             <div>
               <label>Ogive (poids / type)</label>
-              <input type="text" id="l-ogive" placeholder="Ex: 227 gr Lee plomb PC" />
+              <input type="text" id="l-ogive" placeholder="Ex: 180 gr Lee plomb PC" />
             </div>
             <div>
               <label>Poudre &amp; Charge</label>
-              <input type="text" id="l-poudre" placeholder="Ex: Lovex D060 - 0.58 g" />
+              <input type="text" id="l-poudre" placeholder="Ex: Vihtavuori N340 - 0.50 g" />
             </div>
             <div>
               <label>Amorce</label>
-              <input type="text" id="l-amorce" placeholder="Ex: CCI 400 / Murom" />
+              <input type="text" id="l-amorce" placeholder="Ex: CCI 300 / Murom" />
             </div>
-            <div>
+            <div style="grid-column: 1 / -1;">
               <label>Longueur totale (LHT)</label>
-              <input type="text" id="l-lht" placeholder="Ex: 54.0 mm" />
+              <input type="text" id="l-lht" placeholder="Ex: 31.8 mm" />
             </div>
           </div>
           <div style="margin-top:0.65rem;">
@@ -242,13 +296,55 @@
     let seances = JSON.parse(localStorage.getItem(KEY_SEANCES) || '[]');
     let lots = JSON.parse(localStorage.getItem(KEY_LOTS) || '[]');
 
+    let currentCategory = 'poing';
+    let currentSubTab = 'seances';
+
     document.getElementById('s-date').valueAsDate = new Date();
 
-    function switchTab(tab, btn) {
+    function getCategoryLabel(cat) {
+      return cat === 'epaule' ? "Armes d'épaule" : 'Armes de poing';
+    }
+
+    function switchCategory(cat, btn) {
+      currentCategory = cat;
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
+
+      const label = getCategoryLabel(cat);
+      document.getElementById('label-cat-seance').textContent = label;
+      document.getElementById('label-cat-lot').textContent = label;
+
+      // Adapt placeholder examples
+      document.getElementById('s-calibre').placeholder =
+        cat === 'epaule' ? 'Ex: .300 BLK / Ruger American' : 'Ex: Glock 40 - 10mm Auto';
+      document.getElementById('s-lieu').placeholder =
+        cat === 'epaule' ? 'Ex: Stand 100 m / 200 m' : 'Ex: Stand 25 m';
+      document.getElementById('l-nom').placeholder =
+        cat === 'epaule' ? 'Ex: 300BLK-2026-01' : 'Ex: 10MM-2026-01';
+      document.getElementById('l-calibre').placeholder =
+        cat === 'epaule' ? 'Ex: .300 AAC Blackout' : 'Ex: 10mm Auto';
+
+      render();
+    }
+
+    function switchSubTab(tab) {
+      currentSubTab = tab;
+      document.getElementById('subbtn-seances').classList.toggle('active', tab === 'seances');
+      document.getElementById('subbtn-lots').classList.toggle('active', tab === 'lots');
       document.getElementById('tab-seances').classList.toggle('hidden', tab !== 'seances');
       document.getElementById('tab-lots').classList.toggle('hidden', tab !== 'lots');
+    }
+
+    function getLotUsedCount(lotId) {
+      return seances
+        .filter(s => s.lotId === lotId)
+        .reduce((sum, s) => sum + (parseInt(s.nbCoups, 10) || 0), 0);
+    }
+
+    function getLotRemaining(lot) {
+      const init = parseInt(lot.qteInit, 10);
+      if (isNaN(init)) return null;
+      return init - getLotUsedCount(lot.id);
     }
 
     function saveAll() {
@@ -258,18 +354,28 @@
     }
 
     function render() {
-      // Dropdown lots
+      const catLots = lots.filter(l => (l.categorie || 'poing') === currentCategory);
+      const catSeances = seances.filter(s => (s.categorie || 'poing') === currentCategory);
+
+      // Dropdown lots (filtered by category with remaining count)
       const select = document.getElementById('s-lot');
       select.innerHTML = '<option value="">— Manufacture / Aucun —</option>' +
-        lots.map(l => `<option value="${l.id}">${l.nom} (${l.calibre})</option>`).join('');
+        catLots.map(l => {
+          const rem = getLotRemaining(l);
+          const stockText = rem !== null ? ` — ${rem} rest.` : '';
+          return `<option value="${l.id}">${l.nom} (${l.calibre})${stockText}</option>`;
+        }).join('');
 
       // Liste séances
-      document.getElementById('count-seances').textContent = seances.length;
+      document.getElementById('count-seances').textContent = catSeances.length;
       const listS = document.getElementById('list-seances');
-      listS.innerHTML = seances.length === 0
-        ? '<p class="meta">Aucune séance enregistrée.</p>'
-        : seances.slice().reverse().map(s => {
+      listS.innerHTML = catSeances.length === 0
+        ? '<p class="meta">Aucune séance enregistrée dans cette catégorie.</p>'
+        : catSeances.slice().reverse().map(s => {
             const lot = lots.find(l => l.id === s.lotId);
+            const shotsText = s.nbCoups ? `${s.nbCoups} coups` : '';
+            const details = [s.lieu, s.distance ? s.distance + ' m' : '', shotsText, s.groupement]
+              .filter(Boolean).join(' • ');
             return `
               <div class="item">
                 <div class="item-header">
@@ -277,8 +383,8 @@
                   <span class="badge">${s.date}</span>
                 </div>
                 <div class="meta">
-                  ${s.lieu ? s.lieu + ' • ' : ''}${s.distance ? s.distance + ' m • ' : ''}${s.groupement || ''}
-                  ${lot ? '<br>Lot : ' + lot.nom + ' (' + lot.poudre + ')' : ''}
+                  ${details}
+                  ${lot ? '<br>Lot : ' + lot.nom + (lot.poudre ? ' (' + lot.poudre + ')' : '') : ''}
                 </div>
                 ${s.notes ? `<p style="font-size:0.85rem;margin-top:0.35rem;">${s.notes}</p>` : ''}
                 <div style="text-align:right;margin-top:0.4rem;">
@@ -288,36 +394,54 @@
           }).join('');
 
       // Liste lots
-      document.getElementById('count-lots').textContent = lots.length;
+      document.getElementById('count-lots').textContent = catLots.length;
       const listL = document.getElementById('list-lots');
-      listL.innerHTML = lots.length === 0
-        ? '<p class="meta">Aucun lot enregistré.</p>'
-        : lots.slice().reverse().map(l => `
-            <div class="item">
-              <div class="item-header">
-                <strong>${l.nom}</strong>
-                <span class="badge">${l.calibre}</span>
-              </div>
-              <div class="meta">
-                Ogive : ${l.ogive || '-'} | Poudre : ${l.poudre || '-'}<br>
-                Amorce : ${l.amorce || '-'} | LHT : ${l.lht || '-'}
-              </div>
-              ${l.notes ? `<p style="font-size:0.85rem;margin-top:0.35rem;">${l.notes}</p>` : ''}
-              <div style="text-align:right;margin-top:0.4rem;">
-                <button class="btn btn-danger" onclick="deleteLot('${l.id}')">Supprimer</button>
-              </div>
-            </div>`).join('');
+      listL.innerHTML = catLots.length === 0
+        ? '<p class="meta">Aucun lot enregistré dans cette catégorie.</p>'
+        : catLots.slice().reverse().map(l => {
+            const init = parseInt(l.qteInit, 10);
+            const hasStock = !isNaN(init);
+            const rem = hasStock ? getLotRemaining(l) : null;
+            let stockBadge = '';
+            if (hasStock) {
+              let cls = '';
+              if (rem <= 0) cls = 'empty';
+              else if (init > 0 && rem / init <= 0.2) cls = 'low';
+              stockBadge = `<span class="badge badge-stock ${cls}">Restant : ${rem} / ${init}</span>`;
+            }
+            return `
+              <div class="item">
+                <div class="item-header">
+                  <strong>${l.nom}</strong>
+                  <div class="badges">
+                    ${stockBadge}
+                    <span class="badge">${l.calibre}</span>
+                  </div>
+                </div>
+                <div class="meta">
+                  Ogive : ${l.ogive || '-'} | Poudre : ${l.poudre || '-'}<br>
+                  Amorce : ${l.amorce || '-'} | LHT : ${l.lht || '-'}
+                </div>
+                ${l.notes ? `<p style="font-size:0.85rem;margin-top:0.35rem;">${l.notes}</p>` : ''}
+                <div style="text-align:right;margin-top:0.4rem;">
+                  <button class="btn btn-danger" onclick="deleteLot('${l.id}')">Supprimer</button>
+                </div>
+              </div>`;
+          }).join('');
     }
 
     document.getElementById('form-seance').addEventListener('submit', e => {
       e.preventDefault();
+      const nbCoupsVal = document.getElementById('s-nb-coups').value.trim();
       seances.push({
         id: Date.now().toString(),
+        categorie: currentCategory,
         date: document.getElementById('s-date').value,
         lieu: document.getElementById('s-lieu').value.trim(),
         calibre: document.getElementById('s-calibre').value.trim(),
         distance: document.getElementById('s-distance').value.trim(),
         lotId: document.getElementById('s-lot').value,
+        nbCoups: nbCoupsVal ? parseInt(nbCoupsVal, 10) : 0,
         groupement: document.getElementById('s-groupement').value.trim(),
         notes: document.getElementById('s-notes').value.trim()
       });
@@ -328,10 +452,13 @@
 
     document.getElementById('form-lot').addEventListener('submit', e => {
       e.preventDefault();
+      const qteInitVal = document.getElementById('l-qte-init').value.trim();
       lots.push({
         id: Date.now().toString(),
+        categorie: currentCategory,
         nom: document.getElementById('l-nom').value.trim(),
         calibre: document.getElementById('l-calibre').value.trim(),
+        qteInit: qteInitVal ? parseInt(qteInitVal, 10) : 0,
         ogive: document.getElementById('l-ogive').value.trim(),
         poudre: document.getElementById('l-poudre').value.trim(),
         amorce: document.getElementById('l-amorce').value.trim(),
@@ -343,7 +470,7 @@
     });
 
     function deleteSeance(id) {
-      if (confirm('Supprimer cette séance ?')) {
+      if (confirm('Supprimer cette séance ? Le stock du lot associé sera réajusté automatiquement.')) {
         seances = seances.filter(s => s.id !== id);
         saveAll();
       }
