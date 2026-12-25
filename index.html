@@ -3,519 +3,781 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Carnet de Tir &amp; Rechargement</title>
-  <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
-  <link rel="apple-touch-icon" href="icon-192.png" />
-  <meta name="theme-color" content="#0f172a" />
+  <title>Suivi Rechargement & Séances de Tir</title>
+  <!-- SheetJS pour l'import / export Excel (.xlsx) -->
+  <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
   <style>
     :root {
-      --bg: #0f172a;
-      --surface: #1e293b;
-      --surface-2: #334155;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-hover: #0ea5e9;
-      --danger: #ef4444;
-      --warning: #f59e0b;
-      --success: #22c55e;
-      --radius: 12px;
+      --bg: #f4f6f8;
+      --surface: #ffffff;
+      --primary: #1e3a5f;
+      --primary-light: #2b5282;
+      --accent: #0f766e;
+      --danger: #b91c1c;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #d1d5db;
+      --radius: 10px;
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: 80px;
       line-height: 1.4;
+      padding-bottom: 40px;
     }
+
     header {
-      background: var(--surface);
-      padding: 1rem;
-      border-bottom: 1px solid var(--surface-2);
+      background: var(--primary);
+      color: #fff;
+      padding: 14px 16px;
       position: sticky;
       top: 0;
-      z-index: 10;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      z-index: 20;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
     }
-    header h1 { font-size: 1.15rem; font-weight: 700; color: var(--accent); }
-    .container { max-width: 720px; margin: 0 auto; padding: 1rem; }
+    header h1 {
+      font-size: 1.15rem;
+      margin-bottom: 10px;
+    }
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      border: none;
+      border-radius: 7px;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-primary { background: var(--primary-light); color: #fff; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--border); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-sm { padding: 5px 9px; font-size: 0.78rem; }
+
     .tabs {
       display: flex;
-      gap: 0.5rem;
-      margin-bottom: 0.75rem;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 86px;
+      z-index: 15;
     }
     .tab-btn {
       flex: 1;
-      padding: 0.75rem 0.5rem;
-      border: 1px solid var(--surface-2);
-      border-radius: var(--radius);
-      background: var(--surface);
+      padding: 12px 8px;
+      border: none;
+      background: transparent;
+      font-size: 0.92rem;
+      font-weight: 600;
       color: var(--muted);
-      font-weight: 700;
-      font-size: 0.85rem;
-      letter-spacing: 0.03em;
+      border-bottom: 3px solid transparent;
       cursor: pointer;
     }
     .tab-btn.active {
-      background: var(--accent);
-      color: #0f172a;
-      border-color: var(--accent);
+      color: var(--primary);
+      border-bottom-color: var(--primary);
     }
-    .subtabs {
-      display: flex;
-      gap: 0.5rem;
-      margin-bottom: 1rem;
+
+    main {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 16px;
     }
-    .subtab-btn {
-      flex: 1;
-      padding: 0.55rem;
-      border: 1px solid var(--surface-2);
-      border-radius: 8px;
-      background: var(--bg);
-      color: var(--muted);
-      font-weight: 600;
-      font-size: 0.85rem;
-      cursor: pointer;
-    }
-    .subtab-btn.active {
-      background: var(--surface-2);
-      color: var(--text);
-      border-color: var(--accent);
-    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
     .card {
       background: var(--surface);
+      border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 1rem;
-      margin-bottom: 1rem;
-      border: 1px solid var(--surface-2);
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
     }
-    .card h2 { font-size: 1rem; margin-bottom: 0.75rem; color: var(--text); }
+    .card h2 {
+      font-size: 1rem;
+      margin-bottom: 12px;
+      color: var(--primary);
+    }
+
     .grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 0.65rem;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
     }
-    @media (max-width: 500px) { .grid { grid-template-columns: 1fr; } }
-    label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 0.25rem; }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .field.full { grid-column: 1 / -1; }
+    label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
     input, select, textarea {
       width: 100%;
-      padding: 0.6rem;
-      border-radius: 8px;
-      border: 1px solid var(--surface-2);
-      background: var(--bg);
-      color: var(--text);
-      font-size: 0.95rem;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      background: #fff;
     }
-    textarea { resize: vertical; min-height: 60px; }
-    .btn {
-      display: inline-block;
-      padding: 0.65rem 1rem;
-      border: none;
-      border-radius: 8px;
-      font-weight: 600;
-      cursor: pointer;
-      font-size: 0.95rem;
+    textarea { resize: vertical; min-height: 54px; }
+
+    .lot-preview {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 0.82rem;
+      margin-top: 4px;
     }
-    .btn-primary { background: var(--accent); color: #0f172a; width: 100%; margin-top: 0.75rem; }
-    .btn-secondary { background: var(--surface-2); color: var(--text); font-size: 0.85rem; }
-    .btn-danger { background: transparent; color: var(--danger); border: 1px solid var(--danger); padding: 0.3rem 0.6rem; font-size: 0.8rem; }
-    .item {
-      background: var(--bg);
-      border: 1px solid var(--surface-2);
-      border-radius: 10px;
-      padding: 0.85rem;
-      margin-bottom: 0.65rem;
+
+    .form-actions {
+      margin-top: 12px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .item-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #fff;
     }
     .item-header {
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      gap: 0.5rem;
-      margin-bottom: 0.35rem;
-      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 8px;
     }
-    .badges { display: flex; gap: 0.35rem; align-items: center; flex-wrap: wrap; }
+    .item-title {
+      font-weight: 700;
+      font-size: 0.96rem;
+      color: var(--primary);
+    }
     .badge {
-      background: var(--surface-2);
-      color: var(--accent);
-      padding: 0.2rem 0.5rem;
-      border-radius: 6px;
+      display: inline-block;
+      background: #e0f2fe;
+      color: #0369a1;
       font-size: 0.75rem;
       font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 99px;
+      margin-right: 4px;
     }
-    .badge-stock {
-      color: #0f172a;
-      background: var(--success);
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(95px, 1fr));
+      gap: 6px;
+      margin: 8px 0;
     }
-    .badge-stock.low {
-      background: var(--warning);
+    .stat-box {
+      background: var(--bg);
+      border-radius: 6px;
+      padding: 6px 8px;
+      text-align: center;
     }
-    .badge-stock.empty {
-      background: var(--danger);
+    .stat-box .val {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+    .stat-box .lbl {
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+    .meta {
+      font-size: 0.83rem;
+      color: var(--text);
+      margin-top: 4px;
+    }
+    .muted { color: var(--muted); font-size: 0.82rem; }
+    .search-bar { margin-bottom: 12px; }
+    #import-file { display: none; }
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111827;
       color: #fff;
+      padding: 9px 16px;
+      border-radius: 99px;
+      font-size: 0.84rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+      z-index: 50;
     }
-    .meta { font-size: 0.85rem; color: var(--muted); }
-    .hidden { display: none; }
-    .toolbar { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .toast.show { opacity: 1; }
   </style>
 </head>
 <body>
-  <header>
-    <h1>🎯 Carnet de Tir</h1>
-    <div class="toolbar">
-      <button class="btn btn-secondary" onclick="exportData()">Exporter</button>
-      <label class="btn btn-secondary" style="margin:0;">
-        Importer
-        <input type="file" accept=".json" onchange="importData(event)" class="hidden" />
-      </label>
-    </div>
-  </header>
 
-  <div class="container">
-    <!-- ONGLETS PRINCIPAUX : ARMES DE POING / ARMES D'EPAULE -->
-    <div class="tabs">
-      <button class="tab-btn active" onclick="switchCategory('poing', this)">ARMES DE POING</button>
-      <button class="tab-btn" onclick="switchCategory('epaule', this)">ARMES D'ÉPAULE</button>
-    </div>
-
-    <!-- SOUS-ONGLETS : SEANCES / LOTS -->
-    <div class="subtabs">
-      <button class="subtab-btn active" id="subbtn-seances" onclick="switchSubTab('seances')">Séances de tir</button>
-      <button class="subtab-btn" id="subbtn-lots" onclick="switchSubTab('lots')">Lots rechargement</button>
-    </div>
-
-    <!-- SECTION SEANCES -->
-    <div id="tab-seances">
-      <div class="card">
-        <h2>Nouvelle séance — <span id="label-cat-seance">Armes de poing</span></h2>
-        <form id="form-seance">
-          <div class="grid">
-            <div>
-              <label>Date</label>
-              <input type="date" id="s-date" required />
-            </div>
-            <div>
-              <label>Stand / Lieu</label>
-              <input type="text" id="s-lieu" placeholder="Ex: Stand 25 m / 100 m" />
-            </div>
-            <div>
-              <label>Arme &amp; Calibre</label>
-              <input type="text" id="s-calibre" placeholder="Ex: Glock 40 - 10mm Auto" required />
-            </div>
-            <div>
-              <label>Distance (m)</label>
-              <input type="number" id="s-distance" placeholder="25, 50, 100, 200" />
-            </div>
-            <div>
-              <label>Lot utilisé</label>
-              <select id="s-lot">
-                <option value="">— Manufacture / Aucun —</option>
-              </select>
-            </div>
-            <div>
-              <label>Nb de coups tirés (déduit du stock)</label>
-              <input type="number" id="s-nb-coups" min="0" step="1" placeholder="Ex: 50" />
-            </div>
-            <div style="grid-column: 1 / -1;">
-              <label>Groupement / Résultat</label>
-              <input type="text" id="s-groupement" placeholder="Ex: H+L 35mm" />
-            </div>
-          </div>
-          <div style="margin-top:0.65rem;">
-            <label>Notes (vitesse chrono, météo, clics...)</label>
-            <textarea id="s-notes" placeholder="V0 moyenne, dispersion, réglages..."></textarea>
-          </div>
-          <button type="submit" class="btn btn-primary">Enregistrer la séance</button>
-        </form>
-      </div>
-
-      <div class="card">
-        <h2>Historique des séances (<span id="count-seances">0</span>)</h2>
-        <div id="list-seances"></div>
-      </div>
-    </div>
-
-    <!-- SECTION LOTS -->
-    <div id="tab-lots" class="hidden">
-      <div class="card">
-        <h2>Nouveau lot — <span id="label-cat-lot">Armes de poing</span></h2>
-        <form id="form-lot">
-          <div class="grid">
-            <div>
-              <label>Numéro / Nom du lot</label>
-              <input type="text" id="l-nom" placeholder="Ex: 10MM-2026-01" required />
-            </div>
-            <div>
-              <label>Calibre</label>
-              <input type="text" id="l-calibre" placeholder="Ex: 10mm Auto" required />
-            </div>
-            <div>
-              <label>Quantité initiale (cartouches)</label>
-              <input type="number" id="l-qte-init" min="0" step="1" placeholder="Ex: 100" required />
-            </div>
-            <div>
-              <label>Ogive (poids / type)</label>
-              <input type="text" id="l-ogive" placeholder="Ex: 180 gr Lee plomb PC" />
-            </div>
-            <div>
-              <label>Poudre &amp; Charge</label>
-              <input type="text" id="l-poudre" placeholder="Ex: Vihtavuori N340 - 0.50 g" />
-            </div>
-            <div>
-              <label>Amorce</label>
-              <input type="text" id="l-amorce" placeholder="Ex: CCI 300 / Murom" />
-            </div>
-            <div style="grid-column: 1 / -1;">
-              <label>Longueur totale (LHT)</label>
-              <input type="text" id="l-lht" placeholder="Ex: 31.8 mm" />
-            </div>
-          </div>
-          <div style="margin-top:0.65rem;">
-            <label>Notes (étui, sertissage, recalibrage...)</label>
-            <textarea id="l-notes"></textarea>
-          </div>
-          <button type="submit" class="btn btn-primary">Enregistrer le lot</button>
-        </form>
-      </div>
-
-      <div class="card">
-        <h2>Mes lots (<span id="count-lots">0</span>)</h2>
-        <div id="list-lots"></div>
-      </div>
-    </div>
+<header>
+  <h1>Suivi Rechargement & Séances de Tir</h1>
+  <div class="toolbar">
+    <button class="btn btn-accent" onclick="exportExcel()">Exporter Excel (.xlsx)</button>
+    <button class="btn btn-outline" onclick="document.getElementById('import-file').click()">Importer Excel</button>
+    <input type="file" id="import-file" accept=".xlsx,.xls" onchange="importExcel(event)" />
   </div>
+</header>
 
-  <script>
-    const KEY_SEANCES = 'carnet_tir_seances';
-    const KEY_LOTS = 'carnet_tir_lots';
+<div class="tabs">
+  <button class="tab-btn active" data-tab="seances" onclick="switchTab('seances')">Séances de tir</button>
+  <button class="tab-btn" data-tab="lots" onclick="switchTab('lots')">Lots de rechargement</button>
+</div>
 
-    let seances = JSON.parse(localStorage.getItem(KEY_SEANCES) || '[]');
-    let lots = JSON.parse(localStorage.getItem(KEY_LOTS) || '[]');
+<main>
+  <!-- ONGLET 1 : SÉANCES DE TIR -->
+  <section id="panel-seances" class="panel active">
+    <div class="card">
+      <h2 id="seance-form-title">Nouvelle séance de tir</h2>
+      <form id="seance-form" onsubmit="saveSeance(event)">
+        <input type="hidden" id="s-edit-index" value="-1" />
+        <div class="grid">
+          <div class="field">
+            <label for="s-id">ID Séance</label>
+            <input type="text" id="s-id" placeholder="ex: ST-2026-12-25" required />
+          </div>
+          <div class="field">
+            <label for="s-date">Date</label>
+            <input type="date" id="s-date" required />
+          </div>
+          <div class="field">
+            <label for="s-lieu">Lieu / Stand</label>
+            <input type="text" id="s-lieu" placeholder="ex: Mennecy" />
+          </div>
+          <div class="field">
+            <label for="s-arme">Arme</label>
+            <input type="text" id="s-arme" placeholder="ex: Ruger American Ranch" required />
+          </div>
+          <div class="field">
+            <label for="s-distance">Distance (m)</label>
+            <input type="number" id="s-distance" placeholder="ex: 100" />
+          </div>
+          <div class="field full">
+            <label for="s-lot">Lot de rechargement lié</label>
+            <select id="s-lot" onchange="updateLotPreview()">
+              <option value="">-- Aucun lot sélectionné --</option>
+            </select>
+            <div id="s-lot-preview" class="lot-preview" style="display:none;"></div>
+          </div>
+          <div class="field full">
+            <label for="s-vitesses-brutes">Vitesses brutes au chrono (séparées par des virgules — calcul auto)</label>
+            <input type="text" id="s-vitesses-brutes" placeholder="ex: 312, 315, 311, 314, 313" oninput="calcChronoStats()" />
+          </div>
+          <div class="field">
+            <label for="s-nb-coups">Nb coups</label>
+            <input type="number" id="s-nb-coups" placeholder="ex: 5" />
+          </div>
+          <div class="field">
+            <label for="s-vmoy">Vitesse moy. (m/s ou fps)</label>
+            <input type="number" step="0.1" id="s-vmoy" />
+          </div>
+          <div class="field">
+            <label for="s-sd">Écart-type (SD)</label>
+            <input type="number" step="0.01" id="s-sd" />
+          </div>
+          <div class="field">
+            <label for="s-es">Amplitude (ES)</label>
+            <input type="number" step="0.1" id="s-es" />
+          </div>
+          <div class="field">
+            <label for="s-vmin">Vitesse min</label>
+            <input type="number" step="0.1" id="s-vmin" />
+          </div>
+          <div class="field">
+            <label for="s-vmax">Vitesse max</label>
+            <input type="number" step="0.1" id="s-vmax" />
+          </div>
+          <div class="field">
+            <label for="s-groupement">Groupement (mm / H+L)</label>
+            <input type="text" id="s-groupement" placeholder="ex: 24 mm" />
+          </div>
+          <div class="field">
+            <label for="s-conditions">Conditions</label>
+            <input type="text" id="s-conditions" placeholder="ex: 8°C, vent faible" />
+          </div>
+          <div class="field full">
+            <label for="s-notes">Notes</label>
+            <textarea id="s-notes" placeholder="Appui, comportement, réglages optique..."></textarea>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Enregistrer la séance</button>
+          <button type="button" class="btn btn-outline" onclick="resetSeanceForm()">Annuler</button>
+        </div>
+      </form>
+    </div>
 
-    let currentCategory = 'poing';
-    let currentSubTab = 'seances';
+    <div class="search-bar">
+      <input type="search" id="search-seances" placeholder="Rechercher par arme, lot, lieu, date..." oninput="renderSeances()" />
+    </div>
+    <div id="seances-list"></div>
+  </section>
 
-    document.getElementById('s-date').valueAsDate = new Date();
+  <!-- ONGLET 2 : LOTS DE RECHARGEMENT -->
+  <section id="panel-lots" class="panel">
+    <div class="card">
+      <h2 id="lot-form-title">Nouveau lot de rechargement</h2>
+      <form id="lot-form" onsubmit="saveLot(event)">
+        <input type="hidden" id="l-edit-index" value="-1" />
+        <div class="grid">
+          <div class="field">
+            <label for="l-id">ID Lot (unique)</label>
+            <input type="text" id="l-id" placeholder="ex: LR-300BLK-01" required />
+          </div>
+          <div class="field">
+            <label for="l-date">Date de création</label>
+            <input type="date" id="l-date" required />
+          </div>
+          <div class="field">
+            <label for="l-calibre">Calibre</label>
+            <input type="text" id="l-calibre" placeholder="ex: .300 AAC Blackout" required />
+          </div>
+          <div class="field">
+            <label for="l-arme">Arme prévue</label>
+            <input type="text" id="l-arme" placeholder="ex: Ruger American Ranch" />
+          </div>
+          <div class="field full">
+            <label for="l-ogive">Ogive / Balle (poids, modèle, revêtement)</label>
+            <input type="text" id="l-ogive" placeholder="ex: Lee 227 gr plomb coulé + powder coat + GC" />
+          </div>
+          <div class="field">
+            <label for="l-poudre">Poudre</label>
+            <input type="text" id="l-poudre" placeholder="ex: Lovex D060" />
+          </div>
+          <div class="field">
+            <label for="l-charge">Charge (gr)</label>
+            <input type="number" step="0.01" id="l-charge" placeholder="ex: 11.2" />
+          </div>
+          <div class="field">
+            <label for="l-amorce">Amorce</label>
+            <input type="text" id="l-amorce" placeholder="ex: Small Rifle" />
+          </div>
+          <div class="field">
+            <label for="l-etui">Étui (marque / tirs)</label>
+            <input type="text" id="l-etui" placeholder="ex: Starline / 2 tirs" />
+          </div>
+          <div class="field">
+            <label for="l-lht">LHT (mm)</label>
+            <input type="number" step="0.01" id="l-lht" placeholder="ex: 54.5" />
+          </div>
+          <div class="field">
+            <label for="l-sertissage">Sertissage</label>
+            <input type="text" id="l-sertissage" placeholder="ex: Lee Factory Crimp léger" />
+          </div>
+          <div class="field">
+            <label for="l-quantite">Quantité</label>
+            <input type="number" id="l-quantite" placeholder="ex: 50" />
+          </div>
+          <div class="field full">
+            <label for="l-notes">Notes</label>
+            <textarea id="l-notes" placeholder="Observations au rechargement..."></textarea>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Enregistrer le lot</button>
+          <button type="button" class="btn btn-outline" onclick="resetLotForm()">Annuler</button>
+        </div>
+      </form>
+    </div>
 
-    function getCategoryLabel(cat) {
-      return cat === 'epaule' ? "Armes d'épaule" : 'Armes de poing';
-    }
+    <div class="search-bar">
+      <input type="search" id="search-lots" placeholder="Rechercher par ID lot, calibre, poudre..." oninput="renderLots()" />
+    </div>
+    <div id="lots-list"></div>
+  </section>
+</main>
 
-    function switchCategory(cat, btn) {
-      currentCategory = cat;
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
+<div id="toast" class="toast"></div>
 
-      const label = getCategoryLabel(cat);
-      document.getElementById('label-cat-seance').textContent = label;
-      document.getElementById('label-cat-lot').textContent = label;
+<script>
+  const KEY_LOTS = "tir_app_lots_v1";
+  const KEY_SEANCES = "tir_app_seances_v1";
 
-      // Adapt placeholder examples
-      document.getElementById('s-calibre').placeholder =
-        cat === 'epaule' ? 'Ex: .300 BLK / Ruger American' : 'Ex: Glock 40 - 10mm Auto';
-      document.getElementById('s-lieu').placeholder =
-        cat === 'epaule' ? 'Ex: Stand 100 m / 200 m' : 'Ex: Stand 25 m';
-      document.getElementById('l-nom').placeholder =
-        cat === 'epaule' ? 'Ex: 300BLK-2026-01' : 'Ex: 10MM-2026-01';
-      document.getElementById('l-calibre').placeholder =
-        cat === 'epaule' ? 'Ex: .300 AAC Blackout' : 'Ex: 10mm Auto';
+  let lots = JSON.parse(localStorage.getItem(KEY_LOTS) || "[]");
+  let seances = JSON.parse(localStorage.getItem(KEY_SEANCES) || "[]");
 
-      render();
-    }
+  function persist() {
+    localStorage.setItem(KEY_LOTS, JSON.stringify(lots));
+    localStorage.setItem(KEY_SEANCES, JSON.stringify(seances));
+  }
 
-    function switchSubTab(tab) {
-      currentSubTab = tab;
-      document.getElementById('subbtn-seances').classList.toggle('active', tab === 'seances');
-      document.getElementById('subbtn-lots').classList.toggle('active', tab === 'lots');
-      document.getElementById('tab-seances').classList.toggle('hidden', tab !== 'seances');
-      document.getElementById('tab-lots').classList.toggle('hidden', tab !== 'lots');
-    }
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    setTimeout(() => t.classList.remove("show"), 2600);
+  }
 
-    function getLotUsedCount(lotId) {
-      return seances
-        .filter(s => s.lotId === lotId)
-        .reduce((sum, s) => sum + (parseInt(s.nbCoups, 10) || 0), 0);
-    }
-
-    function getLotRemaining(lot) {
-      const init = parseInt(lot.qteInit, 10);
-      if (isNaN(init)) return null;
-      return init - getLotUsedCount(lot.id);
-    }
-
-    function saveAll() {
-      localStorage.setItem(KEY_SEANCES, JSON.stringify(seances));
-      localStorage.setItem(KEY_LOTS, JSON.stringify(lots));
-      render();
-    }
-
-    function render() {
-      const catLots = lots.filter(l => (l.categorie || 'poing') === currentCategory);
-      const catSeances = seances.filter(s => (s.categorie || 'poing') === currentCategory);
-
-      // Dropdown lots (filtered by category with remaining count)
-      const select = document.getElementById('s-lot');
-      select.innerHTML = '<option value="">— Manufacture / Aucun —</option>' +
-        catLots.map(l => {
-          const rem = getLotRemaining(l);
-          const stockText = rem !== null ? ` — ${rem} rest.` : '';
-          return `<option value="${l.id}">${l.nom} (${l.calibre})${stockText}</option>`;
-        }).join('');
-
-      // Liste séances
-      document.getElementById('count-seances').textContent = catSeances.length;
-      const listS = document.getElementById('list-seances');
-      listS.innerHTML = catSeances.length === 0
-        ? '<p class="meta">Aucune séance enregistrée dans cette catégorie.</p>'
-        : catSeances.slice().reverse().map(s => {
-            const lot = lots.find(l => l.id === s.lotId);
-            const shotsText = s.nbCoups ? `${s.nbCoups} coups` : '';
-            const details = [s.lieu, s.distance ? s.distance + ' m' : '', shotsText, s.groupement]
-              .filter(Boolean).join(' • ');
-            return `
-              <div class="item">
-                <div class="item-header">
-                  <strong>${s.calibre}</strong>
-                  <span class="badge">${s.date}</span>
-                </div>
-                <div class="meta">
-                  ${details}
-                  ${lot ? '<br>Lot : ' + lot.nom + (lot.poudre ? ' (' + lot.poudre + ')' : '') : ''}
-                </div>
-                ${s.notes ? `<p style="font-size:0.85rem;margin-top:0.35rem;">${s.notes}</p>` : ''}
-                <div style="text-align:right;margin-top:0.4rem;">
-                  <button class="btn btn-danger" onclick="deleteSeance('${s.id}')">Supprimer</button>
-                </div>
-              </div>`;
-          }).join('');
-
-      // Liste lots
-      document.getElementById('count-lots').textContent = catLots.length;
-      const listL = document.getElementById('list-lots');
-      listL.innerHTML = catLots.length === 0
-        ? '<p class="meta">Aucun lot enregistré dans cette catégorie.</p>'
-        : catLots.slice().reverse().map(l => {
-            const init = parseInt(l.qteInit, 10);
-            const hasStock = !isNaN(init);
-            const rem = hasStock ? getLotRemaining(l) : null;
-            let stockBadge = '';
-            if (hasStock) {
-              let cls = '';
-              if (rem <= 0) cls = 'empty';
-              else if (init > 0 && rem / init <= 0.2) cls = 'low';
-              stockBadge = `<span class="badge badge-stock ${cls}">Restant : ${rem} / ${init}</span>`;
-            }
-            return `
-              <div class="item">
-                <div class="item-header">
-                  <strong>${l.nom}</strong>
-                  <div class="badges">
-                    ${stockBadge}
-                    <span class="badge">${l.calibre}</span>
-                  </div>
-                </div>
-                <div class="meta">
-                  Ogive : ${l.ogive || '-'} | Poudre : ${l.poudre || '-'}<br>
-                  Amorce : ${l.amorce || '-'} | LHT : ${l.lht || '-'}
-                </div>
-                ${l.notes ? `<p style="font-size:0.85rem;margin-top:0.35rem;">${l.notes}</p>` : ''}
-                <div style="text-align:right;margin-top:0.4rem;">
-                  <button class="btn btn-danger" onclick="deleteLot('${l.id}')">Supprimer</button>
-                </div>
-              </div>`;
-          }).join('');
-    }
-
-    document.getElementById('form-seance').addEventListener('submit', e => {
-      e.preventDefault();
-      const nbCoupsVal = document.getElementById('s-nb-coups').value.trim();
-      seances.push({
-        id: Date.now().toString(),
-        categorie: currentCategory,
-        date: document.getElementById('s-date').value,
-        lieu: document.getElementById('s-lieu').value.trim(),
-        calibre: document.getElementById('s-calibre').value.trim(),
-        distance: document.getElementById('s-distance').value.trim(),
-        lotId: document.getElementById('s-lot').value,
-        nbCoups: nbCoupsVal ? parseInt(nbCoupsVal, 10) : 0,
-        groupement: document.getElementById('s-groupement').value.trim(),
-        notes: document.getElementById('s-notes').value.trim()
-      });
-      e.target.reset();
-      document.getElementById('s-date').valueAsDate = new Date();
-      saveAll();
+  function switchTab(tab) {
+    document.querySelectorAll(".tab-btn").forEach(b => {
+      b.classList.toggle("active", b.dataset.tab === tab);
     });
-
-    document.getElementById('form-lot').addEventListener('submit', e => {
-      e.preventDefault();
-      const qteInitVal = document.getElementById('l-qte-init').value.trim();
-      lots.push({
-        id: Date.now().toString(),
-        categorie: currentCategory,
-        nom: document.getElementById('l-nom').value.trim(),
-        calibre: document.getElementById('l-calibre').value.trim(),
-        qteInit: qteInitVal ? parseInt(qteInitVal, 10) : 0,
-        ogive: document.getElementById('l-ogive').value.trim(),
-        poudre: document.getElementById('l-poudre').value.trim(),
-        amorce: document.getElementById('l-amorce').value.trim(),
-        lht: document.getElementById('l-lht').value.trim(),
-        notes: document.getElementById('l-notes').value.trim()
-      });
-      e.target.reset();
-      saveAll();
+    document.querySelectorAll(".panel").forEach(p => {
+      p.classList.toggle("active", p.id === "panel-" + tab);
     });
+  }
 
-    function deleteSeance(id) {
-      if (confirm('Supprimer cette séance ? Le stock du lot associé sera réajusté automatiquement.')) {
-        seances = seances.filter(s => s.id !== id);
-        saveAll();
-      }
+  function todayISO() {
+    return new Date().toISOString().slice(0, 10);
+  }
+
+  function resetLotForm() {
+    document.getElementById("lot-form").reset();
+    document.getElementById("l-edit-index").value = "-1";
+    document.getElementById("lot-form-title").textContent = "Nouveau lot de rechargement";
+    document.getElementById("l-date").value = todayISO();
+  }
+
+  function resetSeanceForm() {
+    document.getElementById("seance-form").reset();
+    document.getElementById("s-edit-index").value = "-1";
+    document.getElementById("seance-form-title").textContent = "Nouvelle séance de tir";
+    document.getElementById("s-date").value = todayISO();
+    document.getElementById("s-lot-preview").style.display = "none";
+  }
+
+  function calcChronoStats() {
+    const raw = document.getElementById("s-vitesses-brutes").value;
+    const nums = raw
+      .split(/[,;\s]+/)
+      .map(v => parseFloat(v.replace(",", ".")))
+      .filter(v => !isNaN(v));
+    if (nums.length === 0) return;
+
+    const n = nums.length;
+    const min = Math.min(...nums);
+    const max = Math.max(...nums);
+    const mean = nums.reduce((a, b) => a + b, 0) / n;
+    const es = max - min;
+    let sd = 0;
+    if (n > 1) {
+      const variance = nums.reduce((acc, v) => acc + Math.pow(v - mean, 2), 0) / (n - 1);
+      sd = Math.sqrt(variance);
     }
 
-    function deleteLot(id) {
-      if (confirm('Supprimer ce lot ?')) {
-        lots = lots.filter(l => l.id !== id);
-        saveAll();
-      }
+    document.getElementById("s-nb-coups").value = n;
+    document.getElementById("s-vmoy").value = mean.toFixed(1);
+    document.getElementById("s-sd").value = sd.toFixed(2);
+    document.getElementById("s-es").value = es.toFixed(1);
+    document.getElementById("s-vmin").value = min.toFixed(1);
+    document.getElementById("s-vmax").value = max.toFixed(1);
+  }
+
+  function saveLot(e) {
+    e.preventDefault();
+    const idx = parseInt(document.getElementById("l-edit-index").value, 10);
+    const obj = {
+      id_lot: document.getElementById("l-id").value.trim(),
+      date_creation: document.getElementById("l-date").value,
+      calibre: document.getElementById("l-calibre").value.trim(),
+      arme_prevue: document.getElementById("l-arme").value.trim(),
+      ogive: document.getElementById("l-ogive").value.trim(),
+      poudre: document.getElementById("l-poudre").value.trim(),
+      charge_gr: document.getElementById("l-charge").value,
+      amorce: document.getElementById("l-amorce").value.trim(),
+      etui: document.getElementById("l-etui").value.trim(),
+      lht_mm: document.getElementById("l-lht").value,
+      sertissage: document.getElementById("l-sertissage").value.trim(),
+      quantite: document.getElementById("l-quantite").value,
+      notes: document.getElementById("l-notes").value.trim()
+    };
+
+    if (idx >= 0) {
+      lots[idx] = obj;
+      showToast("Lot mis à jour");
+    } else {
+      lots.unshift(obj);
+      showToast("Lot enregistré");
+    }
+    persist();
+    resetLotForm();
+    refreshLotDropdown();
+    renderLots();
+    renderSeances();
+  }
+
+  function editLot(idx) {
+    const l = lots[idx];
+    document.getElementById("l-edit-index").value = idx;
+    document.getElementById("l-id").value = l.id_lot || "";
+    document.getElementById("l-date").value = l.date_creation || "";
+    document.getElementById("l-calibre").value = l.calibre || "";
+    document.getElementById("l-arme").value = l.arme_prevue || "";
+    document.getElementById("l-ogive").value = l.ogive || "";
+    document.getElementById("l-poudre").value = l.poudre || "";
+    document.getElementById("l-charge").value = l.charge_gr || "";
+    document.getElementById("l-amorce").value = l.amorce || "";
+    document.getElementById("l-etui").value = l.etui || "";
+    document.getElementById("l-lht").value = l.lht_mm || "";
+    document.getElementById("l-sertissage").value = l.sertissage || "";
+    document.getElementById("l-quantite").value = l.quantite || "";
+    document.getElementById("l-notes").value = l.notes || "";
+    document.getElementById("lot-form-title").textContent = "Modifier le lot " + l.id_lot;
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function deleteLot(idx) {
+    if (!confirm("Supprimer ce lot de rechargement ?")) return;
+    lots.splice(idx, 1);
+    persist();
+    refreshLotDropdown();
+    renderLots();
+    renderSeances();
+    showToast("Lot supprimé");
+  }
+
+  function saveSeance(e) {
+    e.preventDefault();
+    const idx = parseInt(document.getElementById("s-edit-index").value, 10);
+    const obj = {
+      id_seance: document.getElementById("s-id").value.trim(),
+      date: document.getElementById("s-date").value,
+      lieu: document.getElementById("s-lieu").value.trim(),
+      arme: document.getElementById("s-arme").value.trim(),
+      distance_m: document.getElementById("s-distance").value,
+      id_lot: document.getElementById("s-lot").value,
+      nb_coups: document.getElementById("s-nb-coups").value,
+      vitesses_brutes: document.getElementById("s-vitesses-brutes").value.trim(),
+      vitesse_moy: document.getElementById("s-vmoy").value,
+      ecart_type_sd: document.getElementById("s-sd").value,
+      amplitude_es: document.getElementById("s-es").value,
+      vitesse_min: document.getElementById("s-vmin").value,
+      vitesse_max: document.getElementById("s-vmax").value,
+      groupement_mm: document.getElementById("s-groupement").value.trim(),
+      conditions: document.getElementById("s-conditions").value.trim(),
+      notes: document.getElementById("s-notes").value.trim()
+    };
+
+    if (idx >= 0) {
+      seances[idx] = obj;
+      showToast("Séance mise à jour");
+    } else {
+      seances.unshift(obj);
+      showToast("Séance enregistrée");
+    }
+    persist();
+    resetSeanceForm();
+    renderSeances();
+  }
+
+  function editSeance(idx) {
+    const s = seances[idx];
+    document.getElementById("s-edit-index").value = idx;
+    document.getElementById("s-id").value = s.id_seance || "";
+    document.getElementById("s-date").value = s.date || "";
+    document.getElementById("s-lieu").value = s.lieu || "";
+    document.getElementById("s-arme").value = s.arme || "";
+    document.getElementById("s-distance").value = s.distance_m || "";
+    document.getElementById("s-lot").value = s.id_lot || "";
+    document.getElementById("s-nb-coups").value = s.nb_coups || "";
+    document.getElementById("s-vitesses-brutes").value = s.vitesses_brutes || "";
+    document.getElementById("s-vmoy").value = s.vitesse_moy || "";
+    document.getElementById("s-sd").value = s.ecart_type_sd || "";
+    document.getElementById("s-es").value = s.amplitude_es || "";
+    document.getElementById("s-vmin").value = s.vitesse_min || "";
+    document.getElementById("s-vmax").value = s.vitesse_max || "";
+    document.getElementById("s-groupement").value = s.groupement_mm || "";
+    document.getElementById("s-conditions").value = s.conditions || "";
+    document.getElementById("s-notes").value = s.notes || "";
+    document.getElementById("seance-form-title").textContent = "Modifier la séance " + s.id_seance;
+    updateLotPreview();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function deleteSeance(idx) {
+    if (!confirm("Supprimer cette séance de tir ?")) return;
+    seances.splice(idx, 1);
+    persist();
+    renderSeances();
+    showToast("Séance supprimée");
+  }
+
+  function refreshLotDropdown() {
+    const sel = document.getElementById("s-lot");
+    const current = sel.value;
+    sel.innerHTML = '<option value="">-- Aucun lot sélectionné --</option>';
+    lots.forEach(l => {
+      const opt = document.createElement("option");
+      opt.value = l.id_lot;
+      opt.textContent = `${l.id_lot} — ${l.calibre} (${l.poudre || "?"} ${l.charge_gr || "?"} gr)`;
+      sel.appendChild(opt);
+    });
+    sel.value = current;
+  }
+
+  function updateLotPreview() {
+    const id = document.getElementById("s-lot").value;
+    const box = document.getElementById("s-lot-preview");
+    const l = lots.find(x => x.id_lot === id);
+    if (!l) {
+      box.style.display = "none";
+      return;
+    }
+    box.style.display = "block";
+    box.innerHTML = `<strong>${l.calibre}</strong> | Ogive : ${l.ogive || "-"} | Poudre : ${l.poudre || "-"} (${l.charge_gr || "-"} gr) | LHT : ${l.lht_mm || "-"} mm | Amorce : ${l.amorce || "-"}`;
+  }
+
+  function renderLots() {
+    const q = document.getElementById("search-lots").value.toLowerCase();
+    const container = document.getElementById("lots-list");
+    container.innerHTML = "";
+    const filtered = lots
+      .map((l, idx) => ({ l, idx }))
+      .filter(({ l }) => JSON.stringify(l).toLowerCase().includes(q));
+
+    if (filtered.length === 0) {
+      container.innerHTML = '<p class="muted">Aucun lot enregistré pour le moment.</p>';
+      return;
     }
 
-    function exportData() {
-      const blob = new Blob([JSON.stringify({ seances, lots }, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'carnet-tir-sauvegarde.json';
-      a.click();
+    filtered.forEach(({ l, idx }) => {
+      const el = document.createElement("div");
+      el.className = "item-card";
+      el.innerHTML = `
+        <div class="item-header">
+          <div>
+            <div class="item-title">${l.id_lot}</div>
+            <div class="muted">${l.date_creation || ""} • ${l.calibre || ""} ${l.arme_prevue ? "• " + l.arme_prevue : ""}</div>
+          </div>
+          <div>
+            <button class="btn btn-outline btn-sm" onclick="editLot(${idx})">Modifier</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteLot(${idx})">Suppr.</button>
+          </div>
+        </div>
+        <div class="meta">
+          <span class="badge">${l.poudre || "Poudre ?"} ${l.charge_gr ? l.charge_gr + " gr" : ""}</span>
+          ${l.lht_mm ? `<span class="badge">LHT ${l.lht_mm} mm</span>` : ""}
+          ${l.quantite ? `<span class="badge">Qté ${l.quantite}</span>` : ""}
+        </div>
+        ${l.ogive ? `<div class="meta"><strong>Ogive :</strong> ${l.ogive}</div>` : ""}
+        ${l.etui || l.amorce ? `<div class="meta"><strong>Étui :</strong> ${l.etui || "-"} &nbsp;|&nbsp; <strong>Amorce :</strong> ${l.amorce || "-"}</div>` : ""}
+        ${l.notes ? `<div class="meta muted">${l.notes}</div>` : ""}
+      `;
+      container.appendChild(el);
+    });
+  }
+
+  function renderSeances() {
+    const q = document.getElementById("search-seances").value.toLowerCase();
+    const container = document.getElementById("seances-list");
+    container.innerHTML = "";
+    const filtered = seances
+      .map((s, idx) => ({ s, idx }))
+      .filter(({ s }) => JSON.stringify(s).toLowerCase().includes(q));
+
+    if (filtered.length === 0) {
+      container.innerHTML = '<p class="muted">Aucune séance enregistrée pour le moment.</p>';
+      return;
     }
 
-    function importData(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = ev => {
-        try {
-          const data = JSON.parse(ev.target.result);
-          if (Array.isArray(data.seances) && Array.isArray(data.lots)) {
-            seances = data.seances;
-            lots = data.lots;
-            saveAll();
-            alert('Sauvegarde importée avec succès.');
-          }
-        } catch {
-          alert('Fichier JSON invalide.');
+    filtered.forEach(({ s, idx }) => {
+      const linkedLot = lots.find(l => l.id_lot === s.id_lot);
+      const el = document.createElement("div");
+      el.className = "item-card";
+      el.innerHTML = `
+        <div class="item-header">
+          <div>
+            <div class="item-title">${s.id_seance} — ${s.arme || ""}</div>
+            <div class="muted">${s.date || ""} • ${s.lieu || ""} ${s.distance_m ? "• " + s.distance_m + " m" : ""}</div>
+          </div>
+          <div>
+            <button class="btn btn-outline btn-sm" onclick="editSeance(${idx})">Modifier</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteSeance(${idx})">Suppr.</button>
+          </div>
+        </div>
+        ${s.id_lot ? `<div class="lot-preview"><strong>Lot :</strong> ${s.id_lot}${linkedLot ? ` — ${linkedLot.calibre}, ${linkedLot.poudre} ${linkedLot.charge_gr} gr, ${linkedLot.ogive}` : " (lot non trouvé)"}</div>` : ""}
+        <div class="stats-row">
+          <div class="stat-box"><div class="val">${s.vitesse_moy || "-"}</div><div class="lbl">V. moy</div></div>
+          <div class="stat-box"><div class="val">${s.ecart_type_sd || "-"}</div><div class="lbl">SD</div></div>
+          <div class="stat-box"><div class="val">${s.amplitude_es || "-"}</div><div class="lbl">ES</div></div>
+          <div class="stat-box"><div class="val">${s.groupement_mm || "-"}</div><div class="lbl">Groupement</div></div>
+          <div class="stat-box"><div class="val">${s.nb_coups || "-"}</div><div class="lbl">Coups</div></div>
+        </div>
+        ${s.conditions ? `<div class="meta"><strong>Conditions :</strong> ${s.conditions}</div>` : ""}
+        ${s.notes ? `<div class="meta muted">${s.notes}</div>` : ""}
+      `;
+      container.appendChild(el);
+    });
+  }
+
+  function exportExcel() {
+    if (typeof XLSX === "undefined") {
+      alert("La bibliothèque SheetJS n'est pas chargée (vérifie la connexion internet).");
+      return;
+    }
+    const wb = XLSX.utils.book_new();
+    const wsLots = XLSX.utils.json_to_sheet(lots.length ? lots : [{ id_lot: "", date_creation: "", calibre: "", arme_prevue: "", ogive: "", poudre: "", charge_gr: "", amorce: "", etui: "", lht_mm: "", sertissage: "", quantite: "", notes: "" }]);
+    const wsSeances = XLSX.utils.json_to_sheet(seances.length ? seances : [{ id_seance: "", date: "", lieu: "", arme: "", distance_m: "", id_lot: "", nb_coups: "", vitesses_brutes: "", vitesse_moy: "", ecart_type_sd: "", amplitude_es: "", vitesse_min: "", vitesse_max: "", groupement_mm: "", conditions: "", notes: "" }]);
+
+    XLSX.utils.book_append_sheet(wb, wsLots, "Lots_Rechargement");
+    XLSX.utils.book_append_sheet(wb, wsSeances, "Seances_Tir");
+
+    const filename = `suivi_tir_${todayISO()}.xlsx`;
+    XLSX.writeFile(wb, filename);
+    showToast("Exporté : " + filename);
+  }
+
+  function importExcel(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const data = new Uint8Array(e.target.result);
+        const wb = XLSX.read(data, { type: "array" });
+
+        if (wb.Sheets["Lots_Rechargement"]) {
+          const importedLots = XLSX.utils.sheet_to_json(wb.Sheets["Lots_Rechargement"], { defval: "" })
+            .filter(r => String(r.id_lot || "").trim() !== "");
+          lots = importedLots;
         }
-      };
-      reader.readAsText(file);
-    }
+        if (wb.Sheets["Seances_Tir"]) {
+          const importedSeances = XLSX.utils.sheet_to_json(wb.Sheets["Seances_Tir"], { defval: "" })
+            .filter(r => String(r.id_seance || "").trim() !== "");
+          seances = importedSeances;
+        }
+        persist();
+        refreshLotDropdown();
+        renderLots();
+        renderSeances();
+        showToast("Import Excel réussi !");
+      } catch (err) {
+        alert("Erreur lors de la lecture du fichier Excel : " + err.message);
+      } finally {
+        event.target.value = "";
+      }
+    };
+    reader.readAsArrayBuffer(file);
+  }
 
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
-    }
-
-    render();
-  </script>
+  // Initialisation
+  resetLotForm();
+  resetSeanceForm();
+  refreshLotDropdown();
+  renderLots();
+  renderSeances();
+</script>
 </body>
 </html>
