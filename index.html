@@ -1899,7 +1899,7 @@
       document.getElementById('btnGdriveConnect').classList.remove('hidden');
       document.getElementById('btnGdriveDisconnect').classList.add('hidden');
     }
-
+const GDRIVE_BACKUP_FILE = 'registre_sauvegarde.json';
 
 async function getOrCreateDriveFolder() {
   const q = encodeURIComponent(`name='${GDRIVE_FOLDER_NAME}' and mimeType='application/vnd.google-apps.folder' and trashed=false`);
