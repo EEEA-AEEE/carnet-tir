@@ -1899,14 +1899,116 @@
       document.getElementById('btnGdriveConnect').classList.remove('hidden');
       document.getElementById('btnGdriveDisconnect').classList.add('hidden');
     }
-    async function saveToGoogleDrive() {
-      if (!gdriveAccessToken) { showToast("Connectez-vous d'abord à Google Drive", 'warning'); return; }
-      gdriveLog('Fonctionnalité prête avec votre Client ID OAuth 2.0.');
+   const GDRIVE_FOLDER_NAME = 'Registre_Rechargements_Tirs';
+const GDRIVE_BACKUP_FILE = 'registre_sauvegarde.json';
+
+async function getOrCreateDriveFolder() {
+  const q = encodeURIComponent(`name='${GDRIVE_FOLDER_NAME}' and mimeType='application/vnd.google-apps.folder' and trashed=false`);
+  const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)`, {
+    headers: { Authorization: `Bearer ${gdriveAccessToken}` }
+  });
+  const data = await res.json();
+  if (data.files && data.files.length > 0) return data.files[0].id;
+
+  const createRes = await fetch('https://www.googleapis.com/drive/v3/files', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${gdriveAccessToken}`,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      name: GDRIVE_FOLDER_NAME,
+      mimeType: 'application/vnd.google-apps.folder'
+    })
+  });
+  const folder = await createRes.json();
+  return folder.id;
+}
+
+async function saveToGoogleDrive() {
+  if (!gdriveAccessToken) { showToast("Connectez-vous d'abord à Google Drive", 'warning'); return; }
+  try {
+    gdriveLog("Sauvegarde en cours sur Google Drive...");
+    const folderId = await getOrCreateDriveFolder();
+    const q = encodeURIComponent(`name='${GDRIVE_BACKUP_FILE}' and '${folderId}' in parents and trashed=false`);
+    const searchRes = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)`, {
+      headers: { Authorization: `Bearer ${gdriveAccessToken}` }
+    });
+    const searchData = await searchRes.json();
+    const fileId = (searchData.files && searchData.files.length > 0) ? searchData.files[0].id : null;
+
+    const content = JSON.stringify(state, null, 2);
+    const metadata = fileId
+      ? { name: GDRIVE_BACKUP_FILE }
+      : { name: GDRIVE_BACKUP_FILE, parents: [folderId] };
+
+    const form = new FormData();
+    form.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
+    form.append('file', new Blob([content], { type: 'application/json' }));
+
+    const url = fileId
+      ? `https://www.googleapis.com/upload/drive/v3/files/${fileId}?uploadType=multipart`
+      : 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart';
+
+    const uploadRes = await fetch(url, {
+      method: fileId ? 'PATCH' : 'POST',
+      headers: { Authorization: `Bearer ${gdriveAccessToken}` },
+      body: form
+    });
+
+    if (!uploadRes.ok) throw new Error(`HTTP ${uploadRes.status}`);
+    saveState(false);
+    gdriveLog(`Sauvegarde réussie (${new Date().toLocaleTimeString('fr-FR')}).`);
+    showToast("Sauvegarde Google Drive réussie !");
+  } catch (err) {
+    gdriveLog("Erreur sauvegarde Drive : " + err.message);
+    showToast("Erreur sauvegarde Drive", 'error');
+  }
+}
+
+async function loadFromGoogleDrive() {
+  if (!gdriveAccessToken) { showToast("Connectez-vous d'abord à Google Drive", 'warning'); return; }
+  try {
+    gdriveLog("Recherche de la sauvegarde sur Google Drive...");
+    const folderId = await getOrCreateDriveFolder();
+    const q = encodeURIComponent(`name='${GDRIVE_BACKUP_FILE}' and '${folderId}' in parents and trashed=false`);
+    const searchRes = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)`, {
+      headers: { Authorization: `Bearer ${gdriveAccessToken}` }
+    });
+    const searchData = await searchRes.json();
+    if (!searchData.files || searchData.files.length === 0) {
+      gdriveLog("Aucune sauvegarde trouvée dans Google Drive.");
+      showToast("Aucune sauvegarde trouvée sur Drive", 'warning');
+      return;
     }
-    async function loadFromGoogleDrive() {
-      if (!gdriveAccessToken) { showToast("Connectez-vous d'abord à Google Drive", 'warning'); return; }
-      gdriveLog('Fonctionnalité prête avec votre Client ID OAuth 2.0.');
+
+    const fileId = searchData.files[0].id;
+    const downloadRes = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`, {
+      headers: { Authorization: `Bearer ${gdriveAccessToken}` }
+    });
+    if (!downloadRes.ok) throw new Error(`HTTP ${downloadRes.status}`);
+
+    const parsed = await downloadRes.json();
+    if (!parsed || !Array.isArray(parsed.lots) || !Array.isArray(parsed.shooting)) {
+      throw new Error("Format de sauvegarde invalide");
     }
+
+    state = parsed;
+    state.demoMode = false;
+    saveState(false);
+    document.getElementById('demoBanner')?.classList.add('hidden');
+    populateDatalists();
+    renderDashboard();
+    renderHistory();
+    renderPhotosGallery();
+    gdriveLog(`Données chargées depuis Google Drive (${new Date().toLocaleTimeString('fr-FR')}).`);
+    showToast("Sauvegarde Google Drive chargée !");
+  } catch (err) {
+    gdriveLog("Erreur chargement Drive : " + err.message);
+    showToast("Erreur chargement Drive", 'error');
+  }
+}
+
 
     function exportFullJSON() {
       try {
