@@ -1988,13 +1988,13 @@ async function loadFromGoogleDrive() {
     if (!downloadRes.ok) throw new Error(`HTTP ${downloadRes.status}`);
 
     const parsed = await downloadRes.json();
-    if (!parsed || !Array.isArray(parsed.lots) || !Array.isArray(parsed.shooting)) {
+    if (!parsed || !Array.isArray(parsed.lots) || !Array.isArray(parsed.shootings)) {
       throw new Error("Format de sauvegarde invalide");
     }
 
     state = parsed;
     state.demoMode = false;
-    saveState(false);
+    saveState(true);
     document.getElementById('demoBanner')?.classList.add('hidden');
     populateDatalists();
     renderDashboard();
