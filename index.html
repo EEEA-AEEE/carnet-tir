@@ -1956,9 +1956,11 @@ async function saveToGoogleDrive() {
     });
 
     if (!uploadRes.ok) throw new Error(`HTTP ${uploadRes.status}`);
+    state.dirtySinceSync = false;
+    state.lastSyncedAt = new Date().toISOString(); 
     saveState(false);
     gdriveLog(`Sauvegarde réussie (${new Date().toLocaleTimeString('fr-FR')}).`);
-    showToast("Sauvegarde Google Drive réussie !");
+    showToast("Sauvegarde Google Drive réussie !");        
   } catch (err) {
     gdriveLog("Erreur sauvegarde Drive : " + err.message);
     showToast("Erreur sauvegarde Drive", 'error');
@@ -1994,7 +1996,9 @@ async function loadFromGoogleDrive() {
 
     state = parsed;
     state.demoMode = false;
-    saveState(true);
+    state.dirtySinceSync = false;
+    state.lastSyncedAt = new Date().toISOString();
+    saveState(false);
     document.getElementById('demoBanner')?.classList.add('hidden');
     populateDatalists();
     renderDashboard();
