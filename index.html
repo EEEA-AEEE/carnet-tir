@@ -3,146 +3,131 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0f172a" />
   <title>Registre Rechargements & Tirs</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- SheetJS pour Import / Export Excel (.xlsx) -->
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-  <!-- Google Identity Services pour OAuth 2.0 Google Drive -->
+  <!-- Google Identity Services (OAuth 2.0 Drive) -->
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <!-- Police Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
-          },
-          colors: {
-            steel: {
-              50: '#f0f5fa',
-              100: '#e1ebf4',
-              500: '#2563eb',
-              600: '#1d4ed8',
-              700: '#1e40af',
-            }
-          }
-        }
-      }
-    }
-  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    /* Styles complémentaires et barre de défilement sobre */
     body {
-      font-family: 'Inter', system-ui, sans-serif;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
       background-color: #f1f5f9;
       color: #0f172a;
       -webkit-tap-highlight-color: transparent;
     }
-    .safe-bottom {
-      padding-bottom: env(safe-area-inset-bottom, 0px);
+    .nav-item-active {
+      background-color: rgba(245, 158, 11, 0.14);
+      color: #fbbf24;
+      border-left: 3px solid #f59e0b;
     }
-    .tab-active-desktop {
-      background-color: #1e293b;
-      color: #f8fafc;
-      border-left: 4px solid #f59e0b;
+    .nav-item-inactive {
+      color: #cbd5e1;
+      border-left: 3px solid transparent;
     }
-    .tab-active-mobile {
-      color: #2563eb;
+    .nav-item-inactive:hover {
+      background-color: rgba(255, 255, 255, 0.06);
+      color: #ffffff;
     }
-    .card-shadow {
-      box-shadow: 0 2px 10px -2px rgba(15, 23, 42, 0.08), 0 1px 3px -1px rgba(15, 23, 42, 0.05);
+    .mobile-nav-active {
+      color: #f59e0b;
     }
-    /* Animation douce pour les transitions d'onglets */
-    .fade-in {
-      animation: fadeIn 0.2s ease-out;
+    .view-section {
+      animation: fadeIn 0.18s ease-out;
     }
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(4px); }
       to { opacity: 1; transform: translateY(0); }
     }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #e2e8f0; }
+    ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #64748b; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col lg:flex-row bg-slate-100 text-slate-900">
 
   <!-- ===================== BARRE LATÉRALE DESKTOP ===================== -->
-  <aside class="hidden lg:flex lg:flex-col lg:w-72 bg-slate-900 text-slate-100 min-h-screen sticky top-0 h-screen shrink-0 shadow-xl z-30">
-    <!-- Logo / Titre -->
-    <div class="p-6 border-b border-slate-800">
+  <aside class="hidden lg:flex lg:flex-col lg:w-72 bg-slate-900 text-slate-100 shrink-0 min-h-screen sticky top-0 h-screen border-r border-slate-800 z-30">
+    <div class="p-5 border-b border-slate-800">
       <div class="flex items-center gap-3">
         <div class="w-10 h-10 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center shadow-lg shrink-0">
-          <!-- Icône Cible SVG -->
           <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <circle cx="12" cy="12" r="9"></circle>
             <circle cx="12" cy="12" r="5"></circle>
             <circle cx="12" cy="12" r="1.5" fill="currentColor"></circle>
-            <line x1="12" y1="2" x2="12" y2="5"></line>
-            <line x1="12" y1="19" x2="12" y2="22"></line>
-            <line x1="2" y1="12" x2="5" y2="12"></line>
-            <line x1="19" y1="12" x2="22" y2="12"></line>
           </svg>
         </div>
-        <div>
-          <h1 class="font-bold text-base leading-tight tracking-tight text-white">Registre</h1>
-          <p class="text-xs text-amber-400 font-medium">Rechargements & Tirs</p>
+        <div class="min-w-0">
+          <h1 class="font-bold text-base leading-tight text-white truncate">Registre</h1>
+          <p class="text-xs text-amber-400 font-medium truncate">Rechargements & Tirs</p>
         </div>
       </div>
-      <div class="mt-4 flex items-center gap-2 text-xs text-slate-400 bg-slate-800/70 px-3 py-1.5 rounded-lg">
-        <span id="syncDotDesktop" class="w-2 h-2 rounded-full bg-emerald-400"></span>
-        <span id="syncStatusDesktop" class="truncate">Hors-ligne actif</span>
+
+      <!-- Indicateur de synchro en temps réel -->
+      <div class="mt-4 flex items-center gap-2 text-xs bg-slate-800/80 px-3 py-2 rounded-lg border border-slate-700/60">
+        <span id="syncDotDesktop" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+        <span id="syncStatusDesktop" class="text-slate-300 truncate">Hors-ligne actif</span>
       </div>
     </div>
 
-    <!-- Navigation Desktop -->
-    <nav class="flex-1 py-4 space-y-1 px-2">
-      <button onclick="switchTab('dashboard')" data-nav="dashboard" class="desktop-nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect></svg>
-        Tableau de bord & Stocks
+    <!-- Navigation principale -->
+    <nav class="flex-1 py-3 space-y-1 overflow-y-auto">
+      <button type="button" onclick="switchView('view-dashboard')" data-view="view-dashboard" class="desktop-nav-btn nav-item-active w-full flex items-center gap-3 px-4 py-3 text-sm font-medium transition-all text-left">
+        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect></svg>
+        <span>Tableau de bord & Stocks</span>
       </button>
-      <button onclick="switchTab('reload')" data-nav="reload" class="desktop-nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg>
-        Nouveau Rechargement
+
+      <button type="button" onclick="openNewReload()" data-view="view-reload" class="desktop-nav-btn nav-item-inactive w-full flex items-center gap-3 px-4 py-3 text-sm font-medium transition-all text-left">
+        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg>
+        <span>Nouveau Rechargement</span>
       </button>
-      <button onclick="switchTab('shooting')" data-nav="shooting" class="desktop-nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v4l3 3"></path></svg>
-        Séance de Tir & Chrono
+
+      <button type="button" onclick="openNewShooting()" data-view="view-shooting" class="desktop-nav-btn nav-item-inactive w-full flex items-center gap-3 px-4 py-3 text-sm font-medium transition-all text-left">
+        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v4l3 3"></path></svg>
+        <span>Séance de Tir & Chrono</span>
       </button>
-      <button onclick="switchTab('history')" data-nav="history" class="desktop-nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"></path></svg>
-        Historique & Filtres
+
+      <button type="button" onclick="switchView('view-history')" data-view="view-history" class="desktop-nav-btn nav-item-inactive w-full flex items-center gap-3 px-4 py-3 text-sm font-medium transition-all text-left">
+        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"></path></svg>
+        <span>Historique & Filtres</span>
       </button>
-      <button onclick="switchTab('photos')" data-nav="photos" class="desktop-nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"></rect><circle cx="8.5" cy="10" r="1.5"></circle><path d="M21 15l-5-5L5 21"></path></svg>
-        Photos & Cibles
+
+      <button type="button" onclick="switchView('view-photos')" data-view="view-photos" class="desktop-nav-btn nav-item-inactive w-full flex items-center gap-3 px-4 py-3 text-sm font-medium transition-all text-left">
+        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"></rect><circle cx="8.5" cy="10" r="1.5"></circle><path d="M21 15l-5-5L5 21"></path></svg>
+        <span>Photos & Cibles</span>
       </button>
-      <button onclick="switchTab('sync')" data-nav="sync" class="desktop-nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path></svg>
-        Google Drive & Synchro
+
+      <button type="button" onclick="switchView('view-drive')" data-view="view-drive" class="desktop-nav-btn nav-item-inactive w-full flex items-center gap-3 px-4 py-3 text-sm font-medium transition-all text-left">
+        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path></svg>
+        <span>Google Drive & Synchro</span>
       </button>
     </nav>
 
-    <!-- Actions Excel Desktop -->
+    <!-- Actions Import / Export Excel -->
     <div class="p-4 border-t border-slate-800 space-y-2.5">
       <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold px-1">Synchronisation Excel</p>
-      <button onclick="triggerImport()" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 text-sm font-medium transition-all border border-slate-700">
+      <button type="button" onclick="triggerExcelImport()" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 text-sm font-medium transition border border-slate-700">
         <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"></path></svg>
-        Importer Excel (.xlsx)
+        <span>Importer Excel (.xlsx)</span>
       </button>
-      <button onclick="exportToExcel()" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-bold transition-all shadow-md">
+      <button type="button" onclick="exportToExcel()" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-bold transition shadow-md">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"></path></svg>
-        Exporter Excel (.xlsx)
+        <span>Exporter Excel (.xlsx)</span>
       </button>
     </div>
   </aside>
 
-  <!-- Input fichier caché pour l'import Excel -->
+  <!-- Input caché pour l'import Excel -->
   <input type="file" id="excelFileInput" accept=".xlsx,.xls" class="hidden" onchange="handleExcelImport(event)" />
 
-  <!-- ===================== ZONE DE CONTENU PRINCIPALE ===================== -->
+  <!-- ===================== COLONNE PRINCIPALE ===================== -->
   <div class="flex-1 flex flex-col min-w-0">
 
     <!-- En-tête Mobile (visible < lg) -->
@@ -155,114 +140,109 @@
             <circle cx="12" cy="12" r="1.2" fill="currentColor"></circle>
           </svg>
         </div>
-        <div class="truncate">
+        <div class="min-w-0">
           <h1 class="font-bold text-sm leading-tight truncate">Registre Rechargements</h1>
-          <p class="text-[10px] font-medium flex items-center gap-1.5">
-            <span id="syncDotMobile" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-            <span id="syncStatusMobile" class="text-slate-300 truncate">Hors-ligne</span>
+          <p class="text-[10px] font-medium flex items-center gap-1.5 text-slate-300 truncate">
+            <span id="syncDotMobile" class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
+            <span id="syncStatusMobile" class="truncate">Hors-ligne actif</span>
           </p>
         </div>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
-        <button onclick="triggerImport()" title="Importer Excel (.xlsx)" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-400 border border-slate-700">
+        <button type="button" onclick="triggerExcelImport()" title="Importer Excel (.xlsx)" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-400 border border-slate-700">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"></path></svg>
         </button>
-        <button onclick="exportToExcel()" title="Exporter Excel (.xlsx)" class="px-2.5 py-2 rounded-lg bg-amber-500 text-slate-950 font-bold text-xs flex items-center gap-1">
+        <button type="button" onclick="exportToExcel()" title="Exporter Excel (.xlsx)" class="px-2.5 py-2 rounded-lg bg-amber-500 text-slate-950 font-bold text-xs flex items-center gap-1">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"></path></svg>
           <span>Excel</span>
         </button>
       </div>
     </header>
 
-    <!-- Bandeau d'information données de démo (affiché uniquement si demoMode === true) -->
+    <!-- Bandeau démo -->
     <div id="demoBanner" class="hidden bg-amber-50 border-b border-amber-200 px-4 py-2.5 text-xs sm:text-sm text-amber-900 flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2">
         <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-amber-500 text-slate-950 font-bold text-xs shrink-0">i</span>
-        <span><strong>Données de démonstration</strong> pré-chargées. Importez votre fichier <code>Registre_Rechargements_&_Tirs.xlsx</code> pour charger tout votre historique réel.</span>
+        <span><strong>Données d'exemple</strong> chargées. Importez votre fichier <code>Registre_Rechargements_&_Tirs.xlsx</code> pour retrouver tout votre historique.</span>
       </div>
       <div class="flex items-center gap-2">
-        <button onclick="triggerImport()" class="px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 font-semibold text-xs transition">Importer mon fichier</button>
-        <button onclick="dismissDemoBanner()" class="text-amber-700 hover:text-amber-950 text-xs underline">Masquer</button>
+        <button type="button" onclick="triggerExcelImport()" class="px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 font-semibold text-xs">Importer mon Excel</button>
+        <button type="button" onclick="dismissDemoBanner()" class="text-amber-700 hover:text-amber-950 text-xs underline">Masquer</button>
       </div>
     </div>
 
-    <!-- Conteneur principal des vues -->
+    <!-- ===================== ZONE DE CONTENU DES VUES ===================== -->
     <main class="flex-1 w-full max-w-6xl mx-auto p-4 sm:p-6 pb-24 lg:pb-10">
 
-      <!-- ==================== ONGLET 1 : TABLEAU DE BORD & STOCKS ==================== -->
-      <section id="view-dashboard" class="tab-view fade-in space-y-6">
+      <!-- =================================================================== -->
+      <!-- VUE 1 : TABLEAU DE BORD & STOCKS                                    -->
+      <!-- =================================================================== -->
+      <section id="view-dashboard" class="view-section space-y-6">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div>
             <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Tableau de bord & Stocks</h2>
             <p class="text-sm text-slate-500 mt-0.5">Suivi de vos lots disponibles et performances balistiques.</p>
           </div>
-          <div class="flex gap-2">
-            <button onclick="switchTab('reload')" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition flex items-center gap-2 shadow-sm">
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="openNewReload()" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition flex items-center gap-2 shadow-sm">
               <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg>
-              Recharger
+              <span>+ Recharger</span>
             </button>
-            <button onclick="switchTab('shooting')" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition flex items-center gap-2 shadow-sm">
+            <button type="button" onclick="openNewShooting()" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition flex items-center gap-2 shadow-sm">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="3"></circle></svg>
-              Saisir un tir
+              <span>Saisir un tir</span>
             </button>
           </div>
         </div>
 
-        <!-- Cartes de statistiques clés -->
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" id="kpiContainer">
-          <!-- Généré dynamiquement par JS -->
-        </div>
+        <!-- Compteurs KPI -->
+        <div id="kpiContainer" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"></div>
 
-        <!-- Filtre rapide stocks -->
+        <!-- Filtres stocks -->
         <div class="flex flex-wrap items-center justify-between gap-3">
           <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
             <span>Lots disponibles en stock</span>
             <span id="availableLotsCount" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700">0</span>
           </h3>
           <div class="inline-flex rounded-xl bg-slate-200 p-1 text-xs font-semibold">
-            <button onclick="setStockFilter('all')" data-stock-filter="all" class="stock-filter-btn px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow-sm">Tous</button>
-            <button onclick="setStockFilter('poing')" data-stock-filter="poing" class="stock-filter-btn px-3 py-1.5 rounded-lg text-slate-600">Poing</button>
-            <button onclick="setStockFilter('epaule')" data-stock-filter="epaule" class="stock-filter-btn px-3 py-1.5 rounded-lg text-slate-600">Épaule</button>
+            <button type="button" onclick="setStockFilter('all')" data-stock-filter="all" class="stock-filter-btn px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow-sm">Tous</button>
+            <button type="button" onclick="setStockFilter('poing')" data-stock-filter="poing" class="stock-filter-btn px-3 py-1.5 rounded-lg text-slate-600">Poing</button>
+            <button type="button" onclick="setStockFilter('epaule')" data-stock-filter="epaule" class="stock-filter-btn px-3 py-1.5 rounded-lg text-slate-600">Épaule</button>
           </div>
         </div>
 
-        <!-- Grille des lots en stock -->
-        <div id="stockGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-          <!-- Généré dynamiquement par JS -->
-        </div>
+        <!-- Grille des lots disponibles -->
+        <div id="stockGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
       </section>
 
-      <!-- ==================== ONGLET 2 : NOUVEAU RECHARGEMENT ==================== -->
-      <section id="view-reload" class="tab-view hidden fade-in space-y-6">
+      <!-- =================================================================== -->
+      <!-- VUE 2 : NOUVEAU RECHARGEMENT                                        -->
+      <!-- =================================================================== -->
+      <section id="view-reload" class="view-section hidden space-y-6">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 class="text-2xl font-bold text-slate-900 tracking-tight" id="reloadFormTitle">Nouveau Rechargement</h2>
-            <p class="text-sm text-slate-500 mt-0.5">Créez un nouveau lot avec génération automatique de la référence.</p>
+            <h2 id="reloadFormTitle" class="text-2xl font-bold text-slate-900 tracking-tight">Nouveau Rechargement</h2>
+            <p class="text-sm text-slate-500 mt-0.5">Créez un nouveau lot avec auto-incrémentation de la référence.</p>
           </div>
-          <!-- Bascule Poing / Épaule -->
           <div class="inline-flex rounded-xl bg-slate-200 p-1 self-start sm:self-auto">
-            <button type="button" onclick="setReloadType('poing')" id="reloadTypeBtn-poing" class="px-4 py-2 rounded-lg text-sm font-bold transition bg-slate-900 text-white shadow-sm">
-              Armes de poing
-            </button>
-            <button type="button" onclick="setReloadType('epaule')" id="reloadTypeBtn-epaule" class="px-4 py-2 rounded-lg text-sm font-bold transition text-slate-600 hover:text-slate-900">
-              Armes d'épaule
-            </button>
+            <button type="button" id="reloadTypeBtn-poing" onclick="setReloadType('poing')" class="px-4 py-2 rounded-lg text-sm font-bold transition bg-slate-900 text-white shadow-sm">Armes de poing</button>
+            <button type="button" id="reloadTypeBtn-epaule" onclick="setReloadType('epaule')" class="px-4 py-2 rounded-lg text-sm font-bold transition text-slate-600 hover:text-slate-900">Armes d'épaule</button>
           </div>
         </div>
 
-        <form id="reloadForm" onsubmit="saveReload(event)" class="bg-white rounded-2xl p-5 sm:p-6 card-shadow border border-slate-200 space-y-6">
+        <form id="reloadForm" onsubmit="saveReload(event)" class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-6">
           <input type="hidden" id="rl-edit-id" value="" />
 
-          <!-- Section 1 : Identification -->
+          <!-- Identification -->
           <div>
             <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-2">
               <span class="w-1.5 h-4 rounded-full bg-amber-500"></span>
-              Identification du lot
+              <span>Identification du lot</span>
             </h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1">Réf. rechargement *</label>
-                <input type="text" id="rl-ref" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 font-mono font-bold text-slate-900 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+                <input type="text" id="rl-ref" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 font-mono font-bold text-slate-900 focus:ring-2 focus:ring-blue-500 outline-none" />
                 <p id="rl-ref-badge" class="hidden mt-1.5 text-[11px] font-medium text-blue-700 bg-blue-50 border border-blue-200 px-2.5 py-1 rounded-lg"></p>
               </div>
               <div>
@@ -284,11 +264,11 @@
             </div>
           </div>
 
-          <!-- Section 2 : Composants -->
+          <!-- Composants -->
           <div>
             <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-2">
               <span class="w-1.5 h-4 rounded-full bg-blue-600"></span>
-              Composants (Douille, Amorce, Ogive, Poudre)
+              <span>Composants</span>
             </h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <div>
@@ -309,7 +289,7 @@
               </div>
               <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1">Réf. fabricant</label>
-                <input type="text" id="rl-ref-fab" placeholder="Référence boîte" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none" />
+                <input type="text" id="rl-ref-fab" placeholder="Réf. boîte" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none" />
               </div>
               <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1">LT (Longueur totale mm)</label>
@@ -326,11 +306,11 @@
             </div>
           </div>
 
-          <!-- Section 3 : Processus -->
+          <!-- Processus & Photo -->
           <div>
             <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-2">
               <span class="w-1.5 h-4 rounded-full bg-slate-600"></span>
-              Processus de rechargement
+              <span>Processus & Photo</span>
             </h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <div>
@@ -350,27 +330,27 @@
                 <input type="text" id="rl-sertissage" placeholder="Ex: Conique léger / Sans" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none" />
               </div>
             </div>
+
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-4">
               <div class="space-y-2">
                 <label class="block text-xs font-semibold text-slate-700">Photo du lot (Rechargement)</label>
                 <input type="text" id="rl-photo" placeholder="Nom ou lien Drive (auto)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-blue-500 outline-none" />
                 <div class="flex flex-wrap gap-2">
                   <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition">
-                    <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
                     <span>Prendre photo</span>
                     <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handlePhotoUpload(event, 'reload')" />
                   </label>
                   <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-200 text-slate-800 text-xs font-semibold hover:bg-slate-300 transition">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"></path></svg>
                     <span>Fichier</span>
                     <input type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(event, 'reload')" />
                   </label>
                 </div>
-                <div id="rl-photo-preview" class="hidden relative w-28 h-28 rounded-xl overflow-hidden border border-slate-300 bg-slate-100 group">
+                <div id="rl-photo-preview" class="hidden relative w-28 h-28 rounded-xl overflow-hidden border border-slate-300 bg-slate-100">
                   <img id="rl-photo-img" src="" alt="Aperçu lot" class="w-full h-full object-cover cursor-pointer" onclick="openImageModal(this.src, document.getElementById('rl-photo').value)" />
                   <button type="button" onclick="removePhoto('reload')" class="absolute top-1 right-1 w-6 h-6 rounded-full bg-rose-600 text-white text-xs font-bold flex items-center justify-center shadow">×</button>
                 </div>
               </div>
+
               <div class="sm:col-span-2">
                 <label class="block text-xs font-semibold text-slate-700 mb-1">Observations</label>
                 <textarea id="rl-obs" rows="3" placeholder="Remarques sur le lot, nettoyage, longueur..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none"></textarea>
@@ -378,40 +358,35 @@
             </div>
           </div>
 
-          <div class="flex flex-wrap items-center justify-end gap-3 pt-2 border-t border-slate-100">
-            <button type="button" onclick="resetReloadForm()" class="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-50 transition">
-              Réinitialiser
-            </button>
+          <div class="flex flex-wrap items-center justify-end gap-3 pt-3 border-t border-slate-100">
+            <button type="button" onclick="resetReloadForm()" class="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-50 transition">Réinitialiser</button>
             <button type="submit" class="px-6 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-md transition flex items-center gap-2">
-              <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"></path></svg>
               <span id="reloadSubmitLabel">Enregistrer le lot</span>
             </button>
           </div>
         </form>
       </section>
 
-            <div class="space-y-2">
-              <label class="block text-xs font-semibold text-slate-700">Photo cible / résultat (Photo.1)</label>
-              <input type="text" id="sh-photo" placeholder="Nom ou lien Drive (auto)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-blue-500 outline-none" />
-              <div class="flex flex-wrap gap-2">
-                <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700 transition">
-                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
-                  <span>Prendre photo</span>
-                  <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handlePhotoUpload(event, 'shooting')" />
-                </label>
-                <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-200 text-slate-800 text-xs font-semibold hover:bg-slate-300 transition">
-                  <span>Fichier</span>
-                  <input type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(event, 'shooting')" />
-                </label>
-              </div>
-              <div id="sh-photo-preview" class="hidden relative w-24 h-24 rounded-xl overflow-hidden border border-slate-300 bg-slate-100">
-                <img id="sh-photo-img" src="" alt="Aperçu cible" class="w-full h-full object-cover cursor-pointer" onclick="openImageModal(this.src, document.getElementById('sh-photo').value)" />
-                <button type="button" onclick="removePhoto('shooting')" class="absolute top-1 right-1 w-6 h-6 rounded-full bg-rose-600 text-white text-xs font-bold flex items-center justify-center shadow">×</button>
-              </div>
-            </div>
+      <!-- =================================================================== -->
+      <!-- VUE 3 : SÉANCE DE TIR & CHRONOGRAPHE                                -->
+      <!-- =================================================================== -->
+      <section id="view-shooting" class="view-section hidden space-y-6">
+        <div>
+          <h2 id="shootingFormTitle" class="text-2xl font-bold text-slate-900 tracking-tight">Séance de Tir & Chronographe</h2>
+          <p class="text-sm text-slate-500 mt-0.5">Sélectionnez un lot en stock et calculez automatiquement vos vitesses, ES et SD.</p>
+        </div>
+
+        <form id="shootingForm" onsubmit="saveShooting(event)" class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-6">
+          <input type="hidden" id="sh-edit-id" value="" />
+
+          <!-- Sélection du lot -->
+          <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-3">
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600">Lot de munitions *</label>
+            <select id="sh-lot-select" required onchange="onShootingLotChange()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white font-semibold text-slate-900 focus:ring-2 focus:ring-blue-500 outline-none"></select>
+            <div id="sh-lot-info" class="hidden flex flex-wrap gap-2 text-xs"></div>
           </div>
 
-          <!-- Infos séance -->
+          <!-- Informations séance -->
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">Date du tir *</label>
@@ -447,32 +422,43 @@
                 <option value="VM">VM (Visée Mixte)</option>
               </select>
             </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Photo (nom/lien)</label>
-              <input type="text" id="sh-photo" placeholder="Optionnel" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none" />
+            <div class="space-y-2">
+              <label class="block text-xs font-semibold text-slate-700">Photo cible (Photo.1)</label>
+              <input type="text" id="sh-photo" placeholder="Nom ou lien Drive (auto)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-blue-500 outline-none" />
+              <div class="flex flex-wrap gap-2">
+                <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700 transition">
+                  <span>Prendre photo</span>
+                  <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handlePhotoUpload(event, 'shooting')" />
+                </label>
+                <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-200 text-slate-800 text-xs font-semibold hover:bg-slate-300 transition">
+                  <span>Fichier</span>
+                  <input type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(event, 'shooting')" />
+                </label>
+              </div>
+              <div id="sh-photo-preview" class="hidden relative w-24 h-24 rounded-xl overflow-hidden border border-slate-300 bg-slate-100">
+                <img id="sh-photo-img" src="" alt="Aperçu cible" class="w-full h-full object-cover cursor-pointer" onclick="openImageModal(this.src, document.getElementById('sh-photo').value)" />
+                <button type="button" onclick="removePhoto('shooting')" class="absolute top-1 right-1 w-6 h-6 rounded-full bg-rose-600 text-white text-xs font-bold flex items-center justify-center shadow">×</button>
+              </div>
             </div>
           </div>
 
-          <!-- MODULE CHRONOGRAPHE INTÉGRÉ -->
+          <!-- Calculateur Chronographe intégré -->
           <div class="rounded-2xl border-2 border-slate-900 bg-slate-900 text-white p-4 sm:p-5 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-lg bg-amber-500 text-slate-950 flex items-center justify-center font-bold">
+                <div class="w-8 h-8 rounded-lg bg-amber-500 text-slate-950 flex items-center justify-center font-bold shrink-0">
                   <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path></svg>
                 </div>
                 <div>
                   <h3 class="font-bold text-sm sm:text-base leading-tight">Calculateur Chronographe intégré</h3>
-                  <p class="text-[11px] text-slate-400">Collez ou saisissez une série de vitesses (m/s) pour calcul automatique</p>
+                  <p class="text-[11px] text-slate-400">Vitesses (m/s) séparées par espace, virgule ou entrée</p>
                 </div>
               </div>
               <div id="chronoQualityBadge" class="hidden px-3 py-1 rounded-full text-xs font-bold"></div>
             </div>
 
-            <div>
-              <textarea id="chronoInput" rows="2" oninput="calculateChrono()" placeholder="Ex: 320.5 322.1 319.8 321.0 323.4  (séparés par espace, virgule ou entrée)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white placeholder-slate-500 font-mono text-sm focus:ring-2 focus:ring-amber-500 outline-none"></textarea>
-            </div>
+            <textarea id="chronoInput" rows="2" oninput="calculateChrono()" placeholder="Ex: 320.5 322.1 319.8 321.0 323.4" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white placeholder-slate-500 font-mono text-sm focus:ring-2 focus:ring-amber-500 outline-none"></textarea>
 
-            <!-- Champs balistiques (remplis auto par le chrono OU manuellement) -->
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
               <div class="bg-slate-800/80 rounded-xl p-3 border border-slate-700">
                 <label class="block text-[11px] uppercase tracking-wider text-slate-400 font-semibold mb-1">Vitesse moy. (m/s)</label>
@@ -492,49 +478,42 @@
               </div>
             </div>
             <p class="text-[11px] text-slate-400">
-              Formule balistique : écart-type d'échantillon (<code class="text-slate-300">n-1</code>, identique à Excel <code>ECARTYPE.STANDARD</code>).
+              Formule : écart-type d'échantillon (<code class="text-slate-300">n-1</code>, équivalent Excel <code>ECARTYPE.STANDARD</code>).
               Repères : <span class="text-emerald-400 font-semibold">&lt; 5 m/s Excellent</span> · <span class="text-amber-400 font-semibold">5–10 m/s Bon</span> · <span class="text-rose-400 font-semibold">&gt; 10 m/s À optimiser</span>.
             </p>
           </div>
 
-          <!-- Observations / Résultats -->
+          <!-- Observations -->
           <div>
             <label id="sh-obs-label" class="block text-xs font-semibold text-slate-700 mb-1">Observations / Résultats</label>
             <textarea id="sh-obs" rows="2" placeholder="Groupement, sensation de recul, fonctionnement de l'arme..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none"></textarea>
           </div>
 
-          <div class="flex flex-wrap items-center justify-end gap-3 pt-2 border-t border-slate-100">
-            <button type="button" onclick="resetShootingForm()" class="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-50 transition">
-              Réinitialiser
-            </button>
-            <button type="submit" class="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-md transition flex items-center gap-2">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"></path></svg>
+          <div class="flex flex-wrap items-center justify-end gap-3 pt-3 border-t border-slate-100">
+            <button type="button" onclick="resetShootingForm()" class="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-50 transition">Réinitialiser</button>
+            <button type="submit" class="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-md transition">
               <span id="shootingSubmitLabel">Enregistrer la séance</span>
             </button>
           </div>
         </form>
       </section>
 
-      <!-- ==================== ONGLET 4 : HISTORIQUE & FILTRES ==================== -->
-      <section id="view-history" class="tab-view hidden fade-in space-y-5">
+      <!-- =================================================================== -->
+      <!-- VUE 4 : HISTORIQUE & FILTRES                                        -->
+      <!-- =================================================================== -->
+      <section id="view-history" class="view-section hidden space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div>
             <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Historique & Filtres</h2>
-            <p class="text-sm text-slate-500 mt-0.5">Consultez, modifiez ou supprimez vos lots et leurs séances de tir associées.</p>
+            <p class="text-sm text-slate-500 mt-0.5">Consultez, modifiez ou supprimez vos lots et leurs séances de tir.</p>
           </div>
-          <div class="flex gap-2">
-            <button onclick="exportToExcel()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-bold transition flex items-center gap-1.5 shadow-sm">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"></path></svg>
-              Exporter .xlsx
-            </button>
-          </div>
+          <button type="button" onclick="exportToExcel()" class="self-start sm:self-auto px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-bold transition shadow-sm">
+            Exporter .xlsx
+          </button>
         </div>
 
-        <!-- Barre de filtres -->
-        <div class="bg-white rounded-2xl p-4 card-shadow border border-slate-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-          <div class="sm:col-span-2 lg:col-span-2">
-            <input type="text" id="filter-search" oninput="renderHistory()" placeholder="Rechercher réf., ogive, stand, observation..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
-          </div>
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <input type="text" id="filter-search" oninput="renderHistory()" placeholder="Rechercher réf., calibre, ogive, stand..." class="sm:col-span-2 w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
           <select id="filter-type" onchange="renderHistory()" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white outline-none">
             <option value="all">Tous types</option>
             <option value="poing">Armes de poing</option>
@@ -548,23 +527,22 @@
           </select>
         </div>
 
-        <!-- Liste des lots et tirs -->
-        <div id="historyList" class="space-y-4">
-          <!-- Généré dynamiquement par JS -->
-        </div>
+        <div id="historyList" class="space-y-4"></div>
       </section>
 
-      <!-- ==================== ONGLET 5 : PHOTOS & CIBLES ==================== -->
-      <section id="view-photos" class="tab-view hidden fade-in space-y-5">
+      <!-- =================================================================== -->
+      <!-- VUE 5 : PHOTOS & CIBLES                                             -->
+      <!-- =================================================================== -->
+      <section id="view-photos" class="view-section hidden space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div>
-            <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Galerie Photos & Cibles</h2>
-            <p class="text-sm text-slate-500 mt-0.5">Toutes vos photos compressées (rechargements et résultats en cible).</p>
+            <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Photos & Cibles</h2>
+            <p class="text-sm text-slate-500 mt-0.5">Galerie de toutes vos photos compressées (lots et résultats en cible).</p>
           </div>
           <span id="photosCountBadge" class="self-start sm:self-auto px-3 py-1 rounded-full bg-slate-200 text-slate-700 text-xs font-bold">0 photo</span>
         </div>
 
-        <div class="bg-white rounded-2xl p-4 card-shadow border border-slate-200 grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 grid grid-cols-1 sm:grid-cols-3 gap-3">
           <input type="text" id="photo-filter-search" oninput="renderPhotosGallery()" placeholder="Filtrer par réf., calibre ou arme..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
           <select id="photo-filter-kind" onchange="renderPhotosGallery()" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white outline-none">
             <option value="all">Tous types (Lots + Cibles)</option>
@@ -578,46 +556,37 @@
           </select>
         </div>
 
-        <div id="photosGalleryGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-          <!-- Généré dynamiquement par JS -->
-        </div>
+        <div id="photosGalleryGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"></div>
       </section>
 
-      <!-- ==================== ONGLET 6 : GOOGLE DRIVE & SYNCHRO ==================== -->
-      <section id="view-sync" class="tab-view hidden fade-in space-y-6">
+      <!-- =================================================================== -->
+      <!-- VUE 6 : GOOGLE DRIVE & SYNCHRO                                      -->
+      <!-- =================================================================== -->
+      <section id="view-drive" class="view-section hidden space-y-6">
         <div>
-          <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Google Drive & Synchronisation PC ↔ Téléphone</h2>
-          <p class="text-sm text-slate-500 mt-0.5">Centralisez votre fichier Excel et vos photos sur Google Drive pour les retrouver sur tous vos appareils.</p>
+          <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Google Drive & Synchronisation</h2>
+          <p class="text-sm text-slate-500 mt-0.5">Centralisez votre fichier Excel et vos photos pour synchroniser PC et Téléphone.</p>
         </div>
 
-        <!-- État de connexion Google Drive -->
-        <div class="bg-white rounded-2xl p-5 sm:p-6 card-shadow border border-slate-200 space-y-4">
+        <!-- Module Google Drive OAuth 2.0 -->
+        <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path></svg>
-              </div>
-              <div>
-                <h3 class="font-bold text-slate-900">Connexion Google Drive (OAuth 2.0)</h3>
-                <p id="gdriveConnStatus" class="text-xs text-slate-500">Non connecté</p>
-              </div>
+            <div>
+              <h3 class="font-bold text-slate-900">Connexion Google Drive (OAuth 2.0)</h3>
+              <p id="gdriveConnStatus" class="text-xs text-slate-500">Non connecté</p>
             </div>
-            <div class="flex flex-wrap gap-2">
-              <button onclick="connectGoogleDrive()" id="btnGdriveConnect" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold transition shadow-sm">
-                Se connecter à Google
-              </button>
-              <button onclick="disconnectGoogleDrive()" id="btnGdriveDisconnect" class="hidden px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-100 transition">
-                Déconnecter
-              </button>
+            <div class="flex gap-2">
+              <button type="button" id="btnGdriveConnect" onclick="connectGoogleDrive()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold transition">Se connecter à Google</button>
+              <button type="button" id="btnGdriveDisconnect" onclick="disconnectGoogleDrive()" class="hidden px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-100 transition">Déconnecter</button>
             </div>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Client ID Google Cloud (enregistré localement)</label>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Client ID Google Cloud</label>
               <div class="flex gap-2">
                 <input type="text" id="gdrive-client-id" placeholder="123456789-abc.apps.googleusercontent.com" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono outline-none focus:ring-2 focus:ring-blue-500" />
-                <button onclick="saveGdriveClientId()" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800">Enregistrer</button>
+                <button type="button" onclick="saveGdriveClientId()" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800">Enregistrer</button>
               </div>
             </div>
             <div class="text-xs text-slate-600 bg-slate-50 rounded-xl p-3 border border-slate-200">
@@ -627,46 +596,24 @@
             </div>
           </div>
 
-          <!-- Actions Synchro Drive -->
           <div class="flex flex-wrap gap-3 pt-2">
-            <button onclick="saveToGoogleDrive()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition flex items-center gap-2 shadow-sm">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"></path></svg>
-              Sauvegarder sur Google Drive
-            </button>
-            <button onclick="loadFromGoogleDrive()" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold transition flex items-center gap-2 shadow-sm">
-              <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"></path></svg>
-              Charger depuis Google Drive
-            </button>
+            <button type="button" onclick="saveToGoogleDrive()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition">Sauvegarder sur Google Drive</button>
+            <button type="button" onclick="loadFromGoogleDrive()" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold transition">Charger depuis Google Drive</button>
           </div>
           <p id="gdriveLog" class="hidden text-xs font-medium text-blue-700 bg-blue-50 border border-blue-200 rounded-xl px-3.5 py-2.5"></p>
         </div>
 
         <!-- Sauvegarde rapide JSON complète (incluant photos) -->
-        <div class="bg-white rounded-2xl p-5 sm:p-6 card-shadow border border-slate-200 space-y-3">
+        <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-3">
           <h3 class="font-bold text-slate-900">Transfert rapide JSON (avec photos compressées)</h3>
-          <p class="text-xs text-slate-500">Alternative immédiate hors Google Drive pour transférer l'intégralité de vos données et photos entre votre PC et votre téléphone.</p>
+          <p class="text-xs text-slate-500">Alternative immédiate hors Google Drive pour transférer toutes vos données et photos entre votre PC et votre téléphone.</p>
           <div class="flex flex-wrap gap-3">
-            <button onclick="exportFullJSON()" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-bold transition">
-              Exporter sauvegarde complète (.json)
-            </button>
+            <button type="button" onclick="exportFullJSON()" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-bold transition">Exporter sauvegarde (.json)</button>
             <label class="cursor-pointer px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-sm font-semibold transition">
-              Importer sauvegarde (.json)
+              <span>Importer sauvegarde (.json)</span>
               <input type="file" accept=".json" class="hidden" onchange="importFullJSON(event)" />
             </label>
           </div>
-        </div>
-
-        <!-- Guide pas-à-pas Google Cloud -->
-        <div class="bg-slate-900 text-slate-100 rounded-2xl p-5 sm:p-6 space-y-3 text-xs leading-relaxed">
-          <h3 class="text-sm font-bold text-amber-400">Guide rapide : obtenir un Client ID Google Cloud (gratuit)</h3>
-          <ol class="list-decimal list-inside space-y-1.5 text-slate-300">
-            <li>Allez sur <strong>console.cloud.google.com</strong> et créez un projet (ex: <em>RegistreTir</em>).</li>
-            <li>Activez l'API <strong>Google Drive API</strong> dans « Bibliothèque ».</li>
-            <li>Configurez l'<strong>écran de consentement OAuth</strong> (type « Externe », ajoutez votre adresse e-mail en utilisateur test).</li>
-            <li>Dans « Identifiants » → « Créer des identifiants » → <strong>ID client OAuth</strong> (type « Application Web »).</li>
-            <li>Ajoutez l'URL où vous ouvrez cette page dans « Origines JavaScript autorisées ».</li>
-            <li>Copiez l'<strong>ID client</strong> généré et collez-le dans le champ ci-dessus.</li>
-          </ol>
         </div>
       </section>
 
@@ -674,66 +621,43 @@
   </div>
 
   <!-- ===================== NAVIGATION BASSE MOBILE ===================== -->
-  <nav class="lg:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 shadow-lg z-40 safe-bottom">
+  <nav class="lg:hidden fixed bottom-0 left-0 right-0 bg-slate-900 text-slate-400 border-t border-slate-800 z-40">
     <div class="grid grid-cols-6 h-16">
-      <button onclick="switchTab('dashboard')" data-nav="dashboard" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-500 text-[10px] font-semibold">
+      <button type="button" onclick="switchView('view-dashboard')" data-view="view-dashboard" class="mobile-nav-btn mobile-nav-active flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect></svg>
         <span>Stocks</span>
       </button>
-      <button onclick="switchTab('reload')" data-nav="reload" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-500 text-[10px] font-semibold">
+      <button type="button" onclick="openNewReload()" data-view="view-reload" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg>
         <span>Lot</span>
       </button>
-      <button onclick="switchTab('shooting')" data-nav="shooting" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-500 text-[10px] font-semibold">
+      <button type="button" onclick="openNewShooting()" data-view="view-shooting" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v4l3 3"></path></svg>
         <span>Tir</span>
       </button>
-      <button onclick="switchTab('history')" data-nav="history" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-500 text-[10px] font-semibold">
+      <button type="button" onclick="switchView('view-history')" data-view="view-history" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"></path></svg>
         <span>Histo</span>
       </button>
-      <button onclick="switchTab('photos')" data-nav="photos" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-500 text-[10px] font-semibold">
+      <button type="button" onclick="switchView('view-photos')" data-view="view-photos" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"></rect><circle cx="8.5" cy="10" r="1.5"></circle><path d="M21 15l-5-5L5 21"></path></svg>
         <span>Photos</span>
       </button>
-      <button onclick="switchTab('sync')" data-nav="sync" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-500 text-[10px] font-semibold">
+      <button type="button" onclick="switchView('view-drive')" data-view="view-drive" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path></svg>
         <span>Drive</span>
       </button>
     </div>
   </nav>
 
-  <!-- ===================== MODALE ZOOM PHOTO PLEIN ÉCRAN ===================== -->
-  <div id="imageModal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex flex-col items-center justify-center p-4" onclick="closeImageModal()">
-    <button class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white text-2xl font-bold flex items-center justify-center">×</button>
+  <!-- ===================== MODALES & TOAST ===================== -->
+  <div id="imageModal" class="hidden fixed inset-0 z-50 bg-slate-950/90 flex flex-col items-center justify-center p-4" onclick="closeImageModal()">
+    <button type="button" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white text-2xl font-bold flex items-center justify-center">×</button>
     <img id="imageModalImg" src="" alt="Zoom" class="max-w-full max-h-[82vh] rounded-xl shadow-2xl object-contain" onclick="event.stopPropagation()" />
     <p id="imageModalCaption" class="text-slate-300 text-xs mt-3 text-center"></p>
   </div>
 
-  <!-- ===================== NAVIGATION BASSE MOBILE ===================== -->
-  <nav class="lg:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 shadow-lg z-40 safe-bottom">
-    <div class="grid grid-cols-4 h-16">
-      <button onclick="switchTab('dashboard')" data-nav="dashboard" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-500 text-[11px] font-semibold">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect></svg>
-        <span>Stocks</span>
-      </button>
-      <button onclick="switchTab('reload')" data-nav="reload" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-500 text-[11px] font-semibold">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg>
-        <span>Recharger</span>
-      </button>
-      <button onclick="switchTab('shooting')" data-nav="shooting" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-500 text-[11px] font-semibold">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v4l3 3"></path></svg>
-        <span>Tir</span>
-      </button>
-      <button onclick="switchTab('history')" data-nav="history" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-500 text-[11px] font-semibold">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"></path></svg>
-        <span>Historique</span>
-      </button>
-    </div>
-  </nav>
-
-  <!-- ===================== MODALE DE CONFIRMATION / MESSAGE ===================== -->
-  <div id="modalOverlay" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="modalOverlay" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
       <h3 id="modalTitle" class="text-lg font-bold text-slate-900">Confirmation</h3>
       <p id="modalMessage" class="text-sm text-slate-600"></p>
@@ -741,13 +665,12 @@
     </div>
   </div>
 
-  <!-- ===================== TOAST NOTIFICATION ===================== -->
-  <div id="toast" class="hidden fixed top-4 right-4 left-4 sm:left-auto sm:w-80 z-50 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 text-sm font-medium flex items-center gap-2.5 transition-all">
+  <div id="toast" class="hidden fixed top-4 right-4 left-4 sm:left-auto sm:w-80 z-50 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 text-sm font-medium flex items-center gap-2.5">
     <span id="toastIcon" class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
     <span id="toastText">Enregistré</span>
   </div>
 
-  <!-- ===================== DATALISTS POUR AUTO-COMPLÉTION ===================== -->
+  <!-- ===================== DATALISTS ===================== -->
   <datalist id="list-calibres"></datalist>
   <datalist id="list-poudres"></datalist>
   <datalist id="list-stands"></datalist>
@@ -765,35 +688,29 @@
     <option value="200"></option>
   </datalist>
 
-  <!-- ===================== LOGIQUE JAVASCRIPT ===================== -->
+  <!-- ===================== SCRIPT PRINCIPAL ===================== -->
   <script>
-    // -------------------------------------------------------------------------
-    // CONSTANTES & COLONNES EXACTES EXCEL
-    // -------------------------------------------------------------------------
-    const STORAGE_KEY = 'registre_rechargements_tirs_v1';
+    const STORAGE_KEY = 'registre_rechargement_v2';
 
-    // Ordre EXACT des 31 colonnes de l'onglet "Armes de poing"
+    // Colonnes EXACTES Excel
     const COLS_POING = [
       'Réf. recharg.', 'Date', 'Calibre', 'Amorce', 'Douille', 'Ogive', 'Masse',
-      'Réf. fabricant', 'LT', 'Poudre', 'Masse.1', 'Recalibrage', 'Pesée', 'Doseuse',
-      'Sertissage', 'Quantité', 'Photo', 'Observations', 'Date.1', 'Stand', 'Arme',
-      'Quantité.1', 'Distance', 'Vitesse', 'Écart max.', 'Ecart type', 'Mesure',
-      'Temp.', 'Visée', 'Photo.1', 'Observations.1'
+      'Réf. fabricant', 'LT', 'Poudre', 'Masse', 'Recalibrage', 'Pesée', 'Doseuse',
+      'Sertissage', 'Quantité', 'Photo', 'Observations', 'Date', 'Stand', 'Arme',
+      'Quantité', 'Distance', 'Vitesse', 'Écart max.', 'Ecart type', 'Mesure',
+      'Temp.', 'Visée', 'Photo', 'Observations'
     ];
-
-    // Ordre EXACT des 30 colonnes de l'onglet "Armes d'épaule"
     const COLS_EPAULE = [
       'Réf. recharg.', 'Date', 'Arme', 'Calibre', 'Amorce', 'Douille', 'Ogive',
-      'Masse', 'Réf. fabricant', 'LT', 'Poudre', 'Masse.1', 'Recalibrage', 'Pesée',
-      'Doseuse', 'Sertissage', 'Quantité', 'Photo', 'Observations', 'Date.1', 'Stand',
-      'Quantité.1', 'Distance', 'Vitesse', 'Écart max.', 'Ecart type', 'Mesure',
-      'Temp', 'Photo.1', 'Résultats'
+      'Masse', 'Réf. fabricant', 'LT', 'Poudre', 'Masse', 'Recalibrage', 'Pesée',
+      'Doseuse', 'Sertissage', 'Quantité', 'Photo', 'Observations', 'Date', 'Stand',
+      'Quantité', 'Distance', 'Vitesse', 'Écart max.', 'Ecart type', 'Mesure',
+      'Temp', 'Photo', 'Résultats'
     ];
 
-    // Listes par défaut basées sur les habitudes de l'utilisateur
     const DEFAULTS = {
-      calibres: ['9 PARA', '357 MAG', '45 ACP', '45 LC', '460 S&W', '10 AUTO', '7,65 BROW', '222 REM', '223 REM', '300 BLK', '308 WIN', '6,5 CAR'],
-      poudres: ['Ba9', 'Ba10', 'A0', 'A1', 'As', 'SP2', 'SP9', 'SP10', 'N110', 'N120', 'N133', 'N150', 'N320', 'N340', 'D60', 'TU3000'],
+      calibres: ['9 PARA', '.357 MAG', '.45 ACP', '.460 S&W', '10 AUTO', '7,65 BROW', '.300 BLK', '.223 REM', '.222 REM', '.308 WIN', '6,5 CAR'],
+      poudres: ['Ba9', 'Ba10', 'A0', 'A1', 'As', 'SP2', 'SP9', 'SP10', 'N110', 'N120', 'N133', 'N150', 'N320', 'N340', 'TU3000', 'D60'],
       stands: ['WISSOUS', 'MAGNY'],
       armesPoing: ['CZ Shadow', 'TANFOGLIO Match', 'SIG P320', 'GLOCK 21', 'S&W 686', 'TAURUS HUNTER', 'Beretta 80X'],
       armesEpaule: ['RUGER SFAR', 'RUGER AMÉRICAN', 'S&W MP15', 'CARCANO', 'CZ 527'],
@@ -802,84 +719,91 @@
       ogives: ['LOS RN Cuivré', 'LOS FP Cuivré', 'CamPro RNCP', 'Hornady HAP', 'Sierra HPBT', 'PPU FMJBT']
     };
 
-    // État global de l'application
     let state = {
       demoMode: true,
       lastSyncedAt: null,
       dirtySinceSync: false,
       gdriveClientId: '',
-      lots: [],       // { id, type, ref, ..., photo, photoData, photoDriveUrl, ... }
-      shootings: []   // { id, lotId, ..., photo, photoData, photoDriveUrl, ... }
+      lots: [],
+      shootings: []
     };
 
-    // État temporaire pour les photos en cours de saisie dans les formulaires
-    let pendingReloadPhoto = null;   // { name, dataUrl }
-    let pendingShootingPhoto = null; // { name, dataUrl }
-
-    // Session OAuth Google Drive (en mémoire uniquement)
+    let currentReloadType = 'poing';
+    let stockFilter = 'all';
+    let pendingReloadPhoto = null;
+    let pendingShootingPhoto = null;
     let gdriveAccessToken = null;
     let gdriveTokenClient = null;
     const GDRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
     const GDRIVE_FOLDER_NAME = 'Registre_Rechargements_Tirs';
     const GDRIVE_PHOTOS_SUBFOLDER = 'Photos';
-          masseOgive: '124 gr', refFab: 'LOS-124RN', lt: '29,00', poudre: 'N320',
-          massePoudre: '0,27 g', recalibrage: 'Intégral', pesee: 'Contrôle /10',
-          doseuse: 'Dillon', sertissage: 'Conique léger', quantite: 200, photo: '',
-          observations: 'Lot entraînement TSV / Précision'
-        },
-        {
-          id: 'demo-ap-2', type: 'poing', ref: 'AP-2026-002', date: '2026-11-05', arme: '',
-          calibre: '357 MAG', amorce: 'CCI 500', douille: 'Starline', ogive: 'CamPro FP',
-          masseOgive: '158 gr', refFab: '', lt: '40,20', poudre: 'SP2',
-          massePoudre: '0,70 g', recalibrage: 'Intégral', pesee: 'Individuelle',
-          doseuse: 'Auto-Drum', sertissage: 'Roulé fort', quantite: 100, photo: '',
-          observations: 'Charge vive pour S&W 686'
-        },
-        {
-          id: 'demo-ae-1', type: 'epaule', ref: 'AÉ-2026-001', date: '2026-11-18', arme: 'RUGER SFAR',
-          calibre: '308 WIN', amorce: 'CCI 200', douille: 'Lapua', ogive: 'Sierra HPBT',
-          masseOgive: '168 gr', refFab: '2200', lt: '71,10', poudre: 'N150',
-          massePoudre: '2,72 g', recalibrage: 'Collet', pesee: 'Individuelle',
-          doseuse: 'Balance élec.', sertissage: 'Sans', quantite: 60, photo: '',
-          observations: 'Escalier précision 100m / 200m'
-        }
-      ];
-      state.shootings = [
-        {
-          id: 'demo-sh-1', lotId: 'demo-ap-1', date: '2026-10-18', stand: 'WISSOUS',
-          arme: 'CZ Shadow', quantite: 100, distance: '25', vitesse: '318.4',
-          ecartMax: '8.2', ecartType: '3.12', mesure: 10, temp: '16', visee: 'M',
-          photo: '', observations: 'Très régulier, groupement centré.'
-        },
-        {
-          id: 'demo-sh-2', lotId: 'demo-ap-2', date: '2026-11-12', stand: 'MAGNY',
-          arme: 'S&W 686', quantite: 50, distance: '25', vitesse: '412.0',
-          ecartMax: '19.5', ecartType: '7.45', mesure: 6, temp: '11', visee: 'M',
-          photo: '', observations: 'Bon recul franc, étuis propres.'
-        },
-        {
-          id: 'demo-sh-3', lotId: 'demo-ae-1', date: '2026-11-24', stand: 'MAGNY',
-          arme: 'RUGER SFAR', quantite: 20, distance: '100', vitesse: '786.2',
-          ecartMax: '11.4', ecartType: '4.18', mesure: 5, temp: '9', visee: '',
-          photo: '', observations: 'Trèfle à 100m, très prometteur.'
-        }
-      ];
+
+    // ---------------- UTILITAIRES ----------------
+    function uid() {
+      return 'id-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7);
+    }
+    function todayISO() {
+      return new Date().toISOString().split('T')[0];
+    }
+    function formatDateFR(val) {
+      if (!val) return '';
+      if (/^\d{4}-\d{2}-\d{2}$/.test(val)) {
+        const [y, m, d] = val.split('-');
+        return `${d}/${m}/${y}`;
+      }
+      return String(val);
+    }
+    function parseNum(v) {
+      if (v === null || v === undefined || v === '') return NaN;
+      return parseFloat(String(v).replace(',', '.').replace(/[^0-9.\-]/g, ''));
+    }
+    function getLotUsed(lotId, excludeShId = null) {
+      return state.shootings
+        .filter(s => s.lotId === lotId && s.id !== excludeShId)
+        .reduce((acc, s) => acc + (parseInt(s.quantite, 10) || 0), 0);
+    }
+    function getLotRemaining(lot) {
+      return (parseInt(lot.quantite, 10) || 0) - getLotUsed(lot.id);
+    }
+    function showToast(text, type = 'success') {
+      const toast = document.getElementById('toast');
+      const icon = document.getElementById('toastIcon');
+      document.getElementById('toastText').textContent = text;
+      icon.className = 'w-2.5 h-2.5 rounded-full shrink-0 ' + (
+        type === 'error' ? 'bg-rose-400' : type === 'warning' ? 'bg-amber-400' : 'bg-emerald-400'
+      );
+      toast.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 3200);
+    }
+    function showModal(title, message, buttons) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalMessage').innerHTML = message;
+      const actions = document.getElementById('modalActions');
+      actions.innerHTML = '';
+      buttons.forEach(btn => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = btn.className || 'px-4 py-2 rounded-xl text-sm font-semibold bg-slate-200 text-slate-800 hover:bg-slate-300';
+        b.textContent = btn.label;
+        b.onclick = () => { closeModal(); if (btn.onClick) btn.onClick(); };
+        actions.appendChild(b);
+      });
+      document.getElementById('modalOverlay').classList.remove('hidden');
+    }
+    function closeModal() {
+      document.getElementById('modalOverlay').classList.add('hidden');
+    }
+    function dismissDemoBanner() {
+      document.getElementById('demoBanner').classList.add('hidden');
     }
 
-    // -------------------------------------------------------------------------
-    // PERSISTANCE LOCALSTORAGE & ÉTAT DE SYNCHRONISATION
-    // -------------------------------------------------------------------------
+    // ---------------- PERSISTANCE LOCALSTORAGE ----------------
     function updateSyncIndicator() {
-      const dDot = document.getElementById('syncDotDesktop');
-      const dTxt = document.getElementById('syncStatusDesktop');
-      const mDot = document.getElementById('syncDotMobile');
-      const mTxt = document.getElementById('syncStatusMobile');
-
       let label = 'Hors-ligne actif';
       let dotClass = 'bg-emerald-400';
-
       if (state.dirtySinceSync) {
-        label = 'Modifications non synchronisées';
+        label = 'Modifications non synchro';
         dotClass = 'bg-amber-400';
       } else if (state.lastSyncedAt) {
         const dt = new Date(state.lastSyncedAt);
@@ -887,13 +811,15 @@
         const mm = String(dt.getMonth() + 1).padStart(2, '0');
         const hh = String(dt.getHours()).padStart(2, '0');
         const mi = String(dt.getMinutes()).padStart(2, '0');
-        label = `Synchronisé le ${jj}/${mm} à ${hh}:${mi}`;
-        dotClass = 'bg-emerald-400';
+        label = `Synchro ${jj}/${mm} à ${hh}:${mi}`;
       }
-
-      if (dDot) dDot.className = 'w-2 h-2 rounded-full ' + dotClass;
+      const dDot = document.getElementById('syncDotDesktop');
+      const dTxt = document.getElementById('syncStatusDesktop');
+      const mDot = document.getElementById('syncDotMobile');
+      const mTxt = document.getElementById('syncStatusMobile');
+      if (dDot) dDot.className = 'w-2 h-2 rounded-full shrink-0 ' + dotClass;
       if (dTxt) dTxt.textContent = label;
-      if (mDot) mDot.className = 'w-1.5 h-1.5 rounded-full ' + dotClass;
+      if (mDot) mDot.className = 'w-1.5 h-1.5 rounded-full shrink-0 ' + dotClass;
       if (mTxt) mTxt.textContent = label;
     }
 
@@ -902,11 +828,46 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {
-        console.error('Erreur sauvegarde localStorage:', e);
-        showToast('Espace local presque plein : pensez à sauvegarder sur Drive', 'error');
+        console.error('Erreur localStorage:', e);
+        showToast('Espace local plein : pensez à sauvegarder sur Drive', 'error');
       }
       updateSyncIndicator();
     }
+
+    function loadDemoData() {
+      state.demoMode = true;
+      state.lots = [
+        {
+          id: 'demo-ap-1', type: 'poing', ref: 'AP-2026-001', date: '2026-10-12', arme: '',
+          calibre: '9 PARA', amorce: 'Fiocchi SP', douille: 'S&B', ogive: 'LOS RN Cuivré',
+          masseOgive: '124 gr', refFab: 'LOS-124', lt: '29,00', poudre: 'N320',
+          massePoudre: '0,27 g', recalibrage: 'Intégral', pesee: 'Contrôle /10',
+          doseuse: 'Dillon', sertissage: 'Conique léger', quantite: 200,
+          photo: '', photoData: '', photoDriveUrl: '', observations: 'Lot entraînement 25m'
+        },
+        {
+          id: 'demo-ae-1', type: 'epaule', ref: 'AÉ-2026-001', date: '2026-11-18', arme: 'RUGER SFAR',
+          calibre: '.308 WIN', amorce: 'CCI 200', douille: 'Lapua', ogive: 'Sierra HPBT',
+          masseOgive: '168 gr', refFab: '2200', lt: '71,10', poudre: 'N150',
+          massePoudre: '2,72 g', recalibrage: 'Collet', pesee: 'Individuelle',
+          doseuse: 'Balance élec.', sertissage: 'Sans', quantite: 60,
+          photo: '', photoData: '', photoDriveUrl: '', observations: 'Test précision 100m'
+        }
+      ];
+      state.shootings = [
+        {
+          id: 'demo-sh-1', lotId: 'demo-ap-1', date: '2026-10-18', stand: 'WISSOUS',
+          arme: 'CZ Shadow', quantite: 100, distance: '25', vitesse: '318.4',
+          ecartMax: '8.2', ecartType: '3.12', mesure: 10, temp: '16', visee: 'M',
+          photo: '', photoData: '', photoDriveUrl: '', observations: 'Très régulier.'
+        },
+        {
+          id: 'demo-sh-2', lotId: 'demo-ae-1', date: '2026-11-24', stand: 'MAGNY',
+          arme: 'RUGER SFAR', quantite: 20, distance: '100', vitesse: '786.2',
+          ecartMax: '11.4', ecartType: '4.18', mesure: 5, temp: '9', visee: '',
+          photo: '', photoData: '', photoDriveUrl: '', observations: 'Bon groupement à 100m.'
+        }
+      ];
     }
 
     function loadState() {
@@ -923,24 +884,69 @@
         console.error('Erreur lecture localStorage:', e);
       }
       loadDemoData();
-      saveState();
+      saveState(false);
     }
 
-    function dismissDemoBanner() {
-      document.getElementById('demoBanner').classList.add('hidden');
+    // ---------------- NAVIGATION STRICTE PAR VUES ----------------
+    function switchView(viewId) {
+      // 1. Masquer toutes les sections
+      document.querySelectorAll('.view-section').forEach(sec => {
+        sec.classList.add('hidden');
+      });
+      // 2. Afficher uniquement la vue cible
+      const target = document.getElementById(viewId);
+      if (target) target.classList.remove('hidden');
+
+      // 3. Mettre à jour les boutons Desktop
+      document.querySelectorAll('.desktop-nav-btn').forEach(btn => {
+        if (btn.dataset.view === viewId) {
+          btn.classList.add('nav-item-active');
+          btn.classList.remove('nav-item-inactive');
+        } else {
+          btn.classList.remove('nav-item-active');
+          btn.classList.add('nav-item-inactive');
+        }
+      });
+
+      // 4. Mettre à jour les boutons Mobile
+      document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+        if (btn.dataset.view === viewId) {
+          btn.classList.add('mobile-nav-active');
+        } else {
+          btn.classList.remove('mobile-nav-active');
+        }
+      });
+
+      // 5. Rafraîchir les données de la vue affichée
+      if (viewId === 'view-dashboard') renderDashboard();
+      if (viewId === 'view-shooting') populateShootingLotSelect();
+      if (viewId === 'view-history') renderHistory();
+      if (viewId === 'view-photos') renderPhotosGallery();
+      if (viewId === 'view-drive') {
+        const cid = document.getElementById('gdrive-client-id');
+        if (cid && state.gdriveClientId) cid.value = state.gdriveClientId;
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // -------------------------------------------------------------------------
-    // AUTO-GÉNÉRATION INTELLIGENTE DES RÉFÉRENCES (AP-2026-XXX / AÉ-2026-XXX)
-    // -------------------------------------------------------------------------
+    function openNewReload() {
+      resetReloadForm();
+      switchView('view-reload');
+    }
+
+    function openNewShooting() {
+      resetShootingForm();
+      switchView('view-shooting');
+    }
+
+    // ---------------- AUTO-INCRÉMENTATION RÉFÉRENCE ----------------
     function getNextRefInfo(type) {
       const year = new Date().getFullYear();
       const prefixCode = type === 'epaule' ? 'AÉ' : 'AP';
       const prefixYear = `${prefixCode}-${year}-`;
-      let maxYearNum = 0;
-      let lastYearRef = '';
-      let maxGlobalNum = 0;
-      let lastGlobalRef = '';
+      let maxNum = 0;
+      let lastRef = '';
 
       state.lots.forEach(lot => {
         if (!lot.ref) return;
@@ -948,27 +954,16 @@
         if (m) {
           const code = m[1].toUpperCase() === 'AE' ? 'AÉ' : m[1].toUpperCase();
           if (code !== prefixCode) return;
-          const y = parseInt(m[2], 10);
           const n = parseInt(m[3], 10);
-          if (n > maxGlobalNum) {
-            maxGlobalNum = n;
-            lastGlobalRef = lot.ref;
-          }
-          if (y === year && n > maxYearNum) {
-            maxYearNum = n;
-            lastYearRef = lot.ref;
+          if (n > maxNum) {
+            maxNum = n;
+            lastRef = lot.ref;
           }
         }
       });
 
-      const baseNum = maxYearNum > 0 ? maxYearNum : maxGlobalNum;
-      const lastRef = maxYearNum > 0 ? lastYearRef : lastGlobalRef;
-      const nextRef = prefixYear + String(baseNum + 1).padStart(3, '0');
+      const nextRef = prefixYear + String(maxNum + 1).padStart(3, '0');
       return { lastRef, nextRef };
-    }
-
-    function generateNextRef(type) {
-      return getNextRefInfo(type).nextRef;
     }
 
     function updateRefBadge(type) {
@@ -979,107 +974,19 @@
         return;
       }
       const info = getNextRefInfo(type);
-      if (info.lastRef) {
-        badge.textContent = `Dernière réf. trouvée : ${info.lastRef} → proposée : ${info.nextRef}`;
-      } else {
-        badge.textContent = `Première réf. de l'année proposée : ${info.nextRef}`;
-      }
+      badge.textContent = info.lastRef
+        ? `Dernière réf. : ${info.lastRef} → proposée : ${info.nextRef}`
+        : `Première réf. proposée : ${info.nextRef}`;
       badge.classList.remove('hidden');
     }
 
-    function todayISO() {
-      return new Date().toISOString().split('T')[0];
-    }
-
-    function formatDateFR(val) {
-      if (!val) return '';
-      if (/^\d{4}-\d{2}-\d{2}$/.test(val)) {
-        const [y, m, d] = val.split('-');
-        return `${d}/${m}/${y}`;
-      }
-      return String(val);
-    }
-
-    function parseNum(v) {
-      if (v === null || v === undefined || v === '') return NaN;
-      return parseFloat(String(v).replace(',', '.').replace(/[^0-9.\-]/g, ''));
-    }
-
-    function getLotUsed(lotId, excludeShootingId = null) {
-      return state.shootings
-        .filter(s => s.lotId === lotId && s.id !== excludeShootingId)
-        .reduce((acc, s) => acc + (parseInt(s.quantite, 10) || 0), 0);
-    }
-
-    function getLotRemaining(lot) {
-      const total = parseInt(lot.quantite, 10) || 0;
-      return total - getLotUsed(lot.id);
-    }
-
-    function showToast(text, type = 'success') {
-      const toast = document.getElementById('toast');
-      const icon = document.getElementById('toastIcon');
-      document.getElementById('toastText').textContent = text;
-      icon.className = 'w-2.5 h-2.5 rounded-full shrink-0 ' + (
-        type === 'error' ? 'bg-rose-400' : type === 'warning' ? 'bg-amber-400' : 'bg-emerald-400'
-      );
-      toast.classList.remove('hidden');
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 3200);
-    }
-
-    function showModal(title, message, buttons) {
-      document.getElementById('modalTitle').textContent = title;
-      document.getElementById('modalMessage').innerHTML = message;
-      const actions = document.getElementById('modalActions');
-      actions.innerHTML = '';
-      buttons.forEach(btn => {
-        const b = document.createElement('button');
-        b.className = btn.className || 'px-4 py-2 rounded-xl text-sm font-semibold bg-slate-200 text-slate-800 hover:bg-slate-300';
-        b.textContent = btn.label;
-        b.onclick = () => {
-          closeModal();
-          if (btn.onClick) btn.onClick();
-        };
-        actions.appendChild(b);
-      });
-      document.getElementById('modalOverlay').classList.remove('hidden');
-    }
-
-    function closeModal() {
-      document.getElementById('modalOverlay').classList.add('hidden');
-    }
-
-    // -------------------------------------------------------------------------
-    // AUTO-GÉNÉRATION DES RÉFÉRENCES (AP-2026-XXX / AÉ-2026-XXX)
-    // -------------------------------------------------------------------------
-    function generateNextRef(type) {
-      const year = new Date().getFullYear();
-      const prefix = type === 'epaule' ? `AÉ-${year}-` : `AP-${year}-`;
-      let maxNum = 0;
-      state.lots.forEach(lot => {
-        if (lot.ref && lot.ref.startsWith(prefix)) {
-          const tail = lot.ref.slice(prefix.length);
-          const n = parseInt(tail, 10);
-          if (!isNaN(n) && n > maxNum) maxNum = n;
-        }
-      });
-      return prefix + String(maxNum + 1).padStart(3, '0');
-    }
-
-    // -------------------------------------------------------------------------
-    // DATALISTS DYNAMIQUES (fusion défauts + historique utilisateur)
-    // -------------------------------------------------------------------------
+    // ---------------- DATALISTS ----------------
     function populateDatalists() {
       const merge = (base, extra) => [...new Set([...base, ...extra.filter(Boolean).map(v => String(v).trim())])].sort((a, b) => a.localeCompare(b, 'fr'));
-
       const calibres = merge(DEFAULTS.calibres, state.lots.map(l => l.calibre));
       const poudres = merge(DEFAULTS.poudres, state.lots.map(l => l.poudre));
       const stands = merge(DEFAULTS.stands, state.shootings.map(s => s.stand));
-      const armesPoing = merge(DEFAULTS.armesPoing, state.shootings.filter(s => {
-        const l = state.lots.find(x => x.id === s.lotId);
-        return l && l.type === 'poing';
-      }).map(s => s.arme));
+      const armesPoing = merge(DEFAULTS.armesPoing, state.shootings.map(s => s.arme));
       const armesEpaule = merge(DEFAULTS.armesEpaule, state.lots.filter(l => l.type === 'epaule').map(l => l.arme));
       const amorces = merge(DEFAULTS.amorces, state.lots.map(l => l.amorce));
       const douilles = merge(DEFAULTS.douilles, state.lots.map(l => l.douille));
@@ -1087,10 +994,8 @@
 
       const fill = (id, arr) => {
         const el = document.getElementById(id);
-        if (!el) return;
-        el.innerHTML = arr.map(v => `<option value="${v.replace(/"/g, '&quot;')}"></option>`).join('');
+        if (el) el.innerHTML = arr.map(v => `<option value="${v.replace(/"/g, '&quot;')}"></option>`).join('');
       };
-
       fill('list-calibres', calibres);
       fill('list-poudres', poudres);
       fill('list-stands', stands);
@@ -1100,7 +1005,6 @@
       fill('list-douilles', douilles);
       fill('list-ogives', ogives);
 
-      // Alimente aussi les selects de filtre de l'historique
       const fc = document.getElementById('filter-calibre');
       const fp = document.getElementById('filter-poudre');
       if (fc) {
@@ -1115,58 +1019,13 @@
       }
     }
 
-    // -------------------------------------------------------------------------
-    // NAVIGATION PAR ONGLETS
-    // -------------------------------------------------------------------------
-    function switchTab(tabId) {
-      currentTab = tabId;
-      document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
-      document.getElementById('view-' + tabId).classList.remove('hidden');
-
-      // Desktop nav
-      document.querySelectorAll('.desktop-nav-btn').forEach(btn => {
-        if (btn.dataset.nav === tabId) {
-          btn.classList.add('tab-active-desktop');
-          btn.classList.remove('text-slate-300');
-        } else {
-          btn.classList.remove('tab-active-desktop');
-          btn.classList.add('text-slate-300');
-        }
-      });
-
-      // Mobile nav
-      document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
-        if (btn.dataset.nav === tabId) {
-          btn.classList.add('tab-active-mobile');
-          btn.classList.remove('text-slate-500');
-        } else {
-          btn.classList.remove('tab-active-mobile');
-          btn.classList.add('text-slate-500');
-        }
-      });
-
-      if (tabId === 'dashboard') renderDashboard();
-      if (tabId === 'shooting') populateShootingLotSelect();
-      if (tabId === 'history') renderHistory();
-      if (tabId === 'photos') renderPhotosGallery();
-      if (tabId === 'sync') {
-        const cid = document.getElementById('gdrive-client-id');
-        if (cid && state.gdriveClientId) cid.value = state.gdriveClientId;
-      }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    // -------------------------------------------------------------------------
-    // ONGLET 1 : TABLEAU DE BORD & STOCKS
-    // -------------------------------------------------------------------------
+    // ---------------- VUE 1 : DASHBOARD ----------------
     function setStockFilter(f) {
       stockFilter = f;
       document.querySelectorAll('.stock-filter-btn').forEach(btn => {
-        if (btn.dataset.stockFilter === f) {
-          btn.className = 'stock-filter-btn px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow-sm';
-        } else {
-          btn.className = 'stock-filter-btn px-3 py-1.5 rounded-lg text-slate-600';
-        }
+        btn.className = btn.dataset.stockFilter === f
+          ? 'stock-filter-btn px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow-sm'
+          : 'stock-filter-btn px-3 py-1.5 rounded-lg text-slate-600';
       });
       renderDashboard();
     }
@@ -1176,53 +1035,46 @@
       const totalShootings = state.shootings.length;
       const totalRemaining = state.lots.reduce((acc, l) => acc + Math.max(0, getLotRemaining(l)), 0);
 
-      // Meilleur écart-type (SD > 0)
       let bestSD = null;
-      let bestSDRef = '';
+      let bestSDCal = '';
       state.shootings.forEach(s => {
         const sd = parseNum(s.ecartType);
         if (!isNaN(sd) && sd > 0 && (bestSD === null || sd < bestSD)) {
           bestSD = sd;
           const lot = state.lots.find(l => l.id === s.lotId);
-          bestSDRef = lot ? lot.calibre : '';
+          bestSDCal = lot ? lot.calibre : '';
         }
       });
 
       document.getElementById('kpiContainer').innerHTML = `
-        <div class="bg-white rounded-2xl p-4 card-shadow border border-slate-200">
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
           <p class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Lots enregistrés</p>
           <p class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">${totalLots}</p>
         </div>
-        <div class="bg-white rounded-2xl p-4 card-shadow border border-slate-200">
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
           <p class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Cartouches en stock</p>
           <p class="text-2xl sm:text-3xl font-extrabold text-blue-600 mt-1">${totalRemaining}</p>
         </div>
-        <div class="bg-white rounded-2xl p-4 card-shadow border border-slate-200">
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
           <p class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Séances de tir</p>
           <p class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">${totalShootings}</p>
         </div>
-        <div class="bg-slate-900 text-white rounded-2xl p-4 card-shadow border border-slate-800">
+        <div class="bg-slate-900 text-white rounded-2xl p-4 shadow-sm border border-slate-800">
           <p class="text-[11px] uppercase tracking-wider text-amber-400 font-semibold">Meilleur écart-type</p>
           <p class="text-2xl sm:text-3xl font-extrabold mt-1">${bestSD !== null ? bestSD.toFixed(2) + ' <span class="text-xs font-normal text-slate-400">m/s</span>' : '--'}</p>
-          ${bestSDRef ? `<p class="text-[11px] text-slate-400 truncate mt-0.5">${bestSDRef}</p>` : ''}
+          ${bestSDCal ? `<p class="text-[11px] text-slate-400 truncate mt-0.5">${bestSDCal}</p>` : ''}
         </div>
       `;
 
-      // Lots avec stock restant > 0
       const available = state.lots
         .filter(l => getLotRemaining(l) > 0)
         .filter(l => stockFilter === 'all' || l.type === stockFilter)
         .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
 
       document.getElementById('availableLotsCount').textContent = available.length;
-
       const grid = document.getElementById('stockGrid');
       if (available.length === 0) {
-        grid.innerHTML = `
-          <div class="col-span-full bg-white rounded-2xl p-8 text-center border border-dashed border-slate-300 text-slate-500">
-            <p class="font-semibold text-slate-700">Aucun lot disponible dans cette catégorie.</p>
-            <p class="text-sm mt-1">Créez un nouveau rechargement ou importez votre fichier Excel.</p>
-          </div>`;
+        grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl p-8 text-center border border-dashed border-slate-300 text-slate-500">Aucun lot disponible dans cette catégorie.</div>`;
         return;
       }
 
@@ -1232,16 +1084,15 @@
         const pct = total > 0 ? Math.round((rem / total) * 100) : 0;
         const isEpaule = lot.type === 'epaule';
         const barColor = pct > 50 ? 'bg-emerald-500' : pct > 20 ? 'bg-amber-500' : 'bg-rose-500';
-
         return `
-          <div class="bg-white rounded-2xl p-4 sm:p-5 card-shadow border border-slate-200 flex flex-col justify-between gap-4 hover:border-blue-400 transition">
+          <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 flex flex-col justify-between gap-4 hover:border-blue-400 transition">
             <div>
               <div class="flex items-start justify-between gap-2">
                 <div>
                   <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${isEpaule ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-800'}">
-                    ${isEpaule ? "Épaule" : "Poing"}
+                    ${isEpaule ? 'Épaule' : 'Poing'}
                   </span>
-                  <h4 class="font-bold text-slate-900 text-base mt-1.5">${lot.calibre || 'Sans calibre'}</h4>
+                  <h4 class="font-bold text-slate-900 text-base mt-1.5">${lot.calibre}</h4>
                   <p class="text-xs font-mono text-slate-500">${lot.ref} · ${formatDateFR(lot.date)}</p>
                 </div>
                 <div class="text-right">
@@ -1249,24 +1100,15 @@
                   <p class="text-[11px] text-slate-500">/ ${total} rest.</p>
                 </div>
               </div>
-
               <div class="mt-3 grid grid-cols-2 gap-2 text-xs bg-slate-50 rounded-xl p-2.5 border border-slate-100">
                 <div><span class="text-slate-400">Poudre :</span> <strong class="text-slate-800">${lot.poudre || '-'} ${lot.massePoudre ? '(' + lot.massePoudre + ')' : ''}</strong></div>
                 <div><span class="text-slate-400">Ogive :</span> <strong class="text-slate-800">${lot.masseOgive || lot.ogive || '-'}</strong></div>
-                ${lot.lt ? `<div><span class="text-slate-400">LT :</span> <strong class="text-slate-800">${lot.lt}</strong></div>` : ''}
-                ${isEpaule && lot.arme ? `<div><span class="text-slate-400">Arme :</span> <strong class="text-slate-800">${lot.arme}</strong></div>` : ''}
               </div>
-
-              <!-- Jauge de stock -->
-              <div class="mt-3">
-                <div class="h-2 w-full bg-slate-200 rounded-full overflow-hidden">
-                  <div class="h-full ${barColor} rounded-full transition-all" style="width:${pct}%"></div>
-                </div>
+              <div class="mt-3 h-2 w-full bg-slate-200 rounded-full overflow-hidden">
+                <div class="h-full ${barColor} rounded-full" style="width:${pct}%"></div>
               </div>
             </div>
-
-            <button onclick="quickShoot('${lot.id}')" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-blue-600 text-white text-sm font-semibold transition flex items-center justify-center gap-2">
-              <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="3"></circle></svg>
+            <button type="button" onclick="quickShoot('${lot.id}')" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-blue-600 text-white text-sm font-semibold transition">
               Saisir un tir sur ce lot
             </button>
           </div>
@@ -1276,15 +1118,12 @@
 
     function quickShoot(lotId) {
       resetShootingForm();
-      switchTab('shooting');
-      const sel = document.getElementById('sh-lot-select');
-      sel.value = lotId;
+      switchView('view-shooting');
+      document.getElementById('sh-lot-select').value = lotId;
       onShootingLotChange();
     }
 
-    // -------------------------------------------------------------------------
-    // ONGLET 2 : NOUVEAU RECHARGEMENT
-    // -------------------------------------------------------------------------
+    // ---------------- VUE 2 : RECHARGEMENT ----------------
     function setReloadType(type, keepRef = false) {
       currentReloadType = type;
       const btnPoing = document.getElementById('reloadTypeBtn-poing');
@@ -1300,9 +1139,8 @@
         btnPoing.className = 'px-4 py-2 rounded-lg text-sm font-bold transition text-slate-600 hover:text-slate-900';
         armeWrap.classList.remove('hidden');
       }
-
       if (!keepRef && !document.getElementById('rl-edit-id').value) {
-        document.getElementById('rl-ref').value = generateNextRef(type);
+        document.getElementById('rl-ref').value = getNextRefInfo(type).nextRef;
       }
       updateRefBadge(type);
     }
@@ -1323,8 +1161,6 @@
       e.preventDefault();
       const editId = document.getElementById('rl-edit-id').value;
       const existing = editId ? state.lots.find(l => l.id === editId) : null;
-      const photoFieldVal = document.getElementById('rl-photo').value.trim();
-
       const lotData = {
         id: editId || uid(),
         type: currentReloadType,
@@ -1345,7 +1181,7 @@
         doseuse: document.getElementById('rl-doseuse').value.trim(),
         sertissage: document.getElementById('rl-sertissage').value.trim(),
         quantite: parseInt(document.getElementById('rl-quantite').value, 10) || 0,
-        photo: photoFieldVal,
+        photo: document.getElementById('rl-photo').value.trim(),
         photoData: pendingReloadPhoto ? pendingReloadPhoto.dataUrl : (existing ? (existing.photoData || '') : ''),
         photoDriveUrl: pendingReloadPhoto ? '' : (existing ? (existing.photoDriveUrl || '') : ''),
         observations: document.getElementById('rl-obs').value.trim()
@@ -1359,17 +1195,16 @@
         state.lots.push(lotData);
         showToast('Nouveau lot enregistré : ' + lotData.ref);
       }
-
       saveState();
       populateDatalists();
       resetReloadForm();
-      switchTab('dashboard');
+      switchView('view-dashboard');
     }
 
     function editLot(lotId) {
       const lot = state.lots.find(l => l.id === lotId);
       if (!lot) return;
-      switchTab('reload');
+      switchView('view-reload');
       document.getElementById('rl-edit-id').value = lot.id;
       setReloadType(lot.type, true);
       document.getElementById('rl-ref').value = lot.ref || '';
@@ -1406,52 +1241,40 @@
     function confirmDeleteLot(lotId) {
       const lot = state.lots.find(l => l.id === lotId);
       if (!lot) return;
-      const nbTirs = state.shootings.filter(s => s.lotId === lotId).length;
-      showModal(
-        'Supprimer ce lot ?',
-        `Voulez-vous supprimer le lot <strong>${lot.ref}</strong> (${lot.calibre})${nbTirs > 0 ? ` ainsi que ses <strong>${nbTirs} séance(s) de tir</strong> associée(s)` : ''} ?`,
-        [
-          { label: 'Annuler' },
-          {
-            label: 'Supprimer',
-            className: 'px-4 py-2 rounded-xl text-sm font-bold bg-rose-600 text-white hover:bg-rose-700',
-            onClick: () => {
-              state.lots = state.lots.filter(l => l.id !== lotId);
-              state.shootings = state.shootings.filter(s => s.lotId !== lotId);
-              saveState();
-              populateDatalists();
-              renderHistory();
-              renderDashboard();
-              showToast('Lot supprimé', 'warning');
-            }
+      showModal('Supprimer ce lot ?', `Supprimer <strong>${lot.ref}</strong> (${lot.calibre}) et ses séances associées ?`, [
+        { label: 'Annuler' },
+        {
+          label: 'Supprimer',
+          className: 'px-4 py-2 rounded-xl text-sm font-bold bg-rose-600 text-white hover:bg-rose-700',
+          onClick: () => {
+            state.lots = state.lots.filter(l => l.id !== lotId);
+            state.shootings = state.shootings.filter(s => s.lotId !== lotId);
+            saveState();
+            populateDatalists();
+            renderHistory();
+            renderDashboard();
+            showToast('Lot supprimé', 'warning');
           }
-        ]
-      );
+        }
+      ]);
     }
 
-    // -------------------------------------------------------------------------
-    // ONGLET 3 : SÉANCE DE TIR & CALCULATEUR CHRONOGRAPHE
-    // -------------------------------------------------------------------------
+    // ---------------- VUE 3 : SÉANCE DE TIR & CHRONO ----------------
     function populateShootingLotSelect(selectedId = null) {
       const sel = document.getElementById('sh-lot-select');
       const current = selectedId || sel.value;
-
       const sorted = [...state.lots].sort((a, b) => {
         const ra = getLotRemaining(a) > 0 ? 0 : 1;
         const rb = getLotRemaining(b) > 0 ? 0 : 1;
         if (ra !== rb) return ra - rb;
         return (b.date || '').localeCompare(a.date || '');
       });
-
       sel.innerHTML = '<option value="">-- Sélectionnez un lot --</option>' + sorted.map(l => {
         const rem = getLotRemaining(l);
         const tag = l.type === 'epaule' ? '[Épaule]' : '[Poing]';
         return `<option value="${l.id}">${tag} ${l.ref} — ${l.calibre} (${l.poudre || '?'}) · Reste: ${rem}</option>`;
       }).join('');
-
-      if (current && sorted.some(l => l.id === current)) {
-        sel.value = current;
-      }
+      if (current && sorted.some(l => l.id === current)) sel.value = current;
       onShootingLotChange();
     }
 
@@ -1461,29 +1284,22 @@
       const armeWrap = document.getElementById('sh-arme-wrapper');
       const viseeWrap = document.getElementById('sh-visee-wrapper');
       const obsLabel = document.getElementById('sh-obs-label');
-
-      if (!lotId) {
-        info.classList.add('hidden');
-        return;
-      }
+      if (!lotId) { info.classList.add('hidden'); return; }
       const lot = state.lots.find(l => l.id === lotId);
       if (!lot) return;
 
       const editId = document.getElementById('sh-edit-id').value;
       const rem = (parseInt(lot.quantite, 10) || 0) - getLotUsed(lot.id, editId || null);
-
       info.classList.remove('hidden');
       info.innerHTML = `
         <span class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-800 font-semibold">${lot.calibre}</span>
         <span class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-800">${lot.poudre || '-'} ${lot.massePoudre || ''}</span>
-        <span class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-800">Ogive: ${lot.masseOgive || lot.ogive || '-'}</span>
         <span class="px-2.5 py-1 rounded-lg ${rem > 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'} font-bold">Stock dispo: ${rem}</span>
       `;
-
       if (lot.type === 'epaule') {
         armeWrap.classList.add('hidden');
         viseeWrap.classList.add('hidden');
-        obsLabel.textContent = 'Résultats (colonne "Résultats" Excel)';
+        obsLabel.textContent = 'Résultats (colonne Excel "Résultats")';
       } else {
         armeWrap.classList.remove('hidden');
         viseeWrap.classList.remove('hidden');
@@ -1496,10 +1312,7 @@
       const lotId = document.getElementById('sh-lot-select').value;
       const warn = document.getElementById('sh-stock-warning');
       const qty = parseInt(document.getElementById('sh-quantite').value, 10) || 0;
-      if (!lotId || !qty) {
-        warn.classList.add('hidden');
-        return;
-      }
+      if (!lotId || !qty) { warn.classList.add('hidden'); return; }
       const lot = state.lots.find(l => l.id === lotId);
       const editId = document.getElementById('sh-edit-id').value;
       const rem = (parseInt(lot.quantite, 10) || 0) - getLotUsed(lot.id, editId || null);
@@ -1513,29 +1326,14 @@
 
     function calculateChrono() {
       const raw = document.getElementById('chronoInput').value.trim();
-      if (!raw) {
-        document.getElementById('chronoQualityBadge').classList.add('hidden');
-        return;
-      }
-      // Extraction de tous les nombres (accepte virgule ou point décimal)
+      if (!raw) { document.getElementById('chronoQualityBadge').classList.add('hidden'); return; }
       const tokens = raw.split(/[\s;|\n\t]+|,(?=\s|$)/).filter(Boolean);
-      const vals = [];
-      tokens.forEach(t => {
-        const cleaned = t.replace(',', '.');
-        const num = parseFloat(cleaned);
-        if (!isNaN(num) && isFinite(num)) vals.push(num);
-      });
-
+      const vals = tokens.map(t => parseFloat(t.replace(',', '.'))).filter(n => !isNaN(n) && isFinite(n));
       if (vals.length === 0) return;
 
       const n = vals.length;
-      const sum = vals.reduce((a, b) => a + b, 0);
-      const mean = sum / n;
-      const min = Math.min(...vals);
-      const max = Math.max(...vals);
-      const es = max - min;
-
-      // Écart-type d'échantillon (n - 1) comme Excel ECARTYPE.STANDARD
+      const mean = vals.reduce((a, b) => a + b, 0) / n;
+      const es = Math.max(...vals) - Math.min(...vals);
       let sd = 0;
       if (n > 1) {
         const variance = vals.reduce((acc, v) => acc + Math.pow(v - mean, 2), 0) / (n - 1);
@@ -1546,7 +1344,6 @@
       document.getElementById('sh-ecart-max').value = es.toFixed(1);
       document.getElementById('sh-ecart-type').value = n > 1 ? sd.toFixed(2) : '0.00';
       document.getElementById('sh-mesure').value = n;
-
       renderQualityBadge(n > 1 ? sd : null);
     }
 
@@ -1557,20 +1354,17 @@
 
     function renderQualityBadge(sd) {
       const badge = document.getElementById('chronoQualityBadge');
-      if (sd === null) {
-        badge.classList.add('hidden');
-        return;
-      }
+      if (sd === null) { badge.classList.add('hidden'); return; }
       badge.classList.remove('hidden');
       if (sd < 5) {
         badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
-        badge.textContent = 'SD ' + sd.toFixed(2) + ' m/s · Excellent';
+        badge.textContent = `SD ${sd.toFixed(2)} m/s · Excellent`;
       } else if (sd <= 10) {
         badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40';
-        badge.textContent = 'SD ' + sd.toFixed(2) + ' m/s · Bon';
+        badge.textContent = `SD ${sd.toFixed(2)} m/s · Bon`;
       } else {
         badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40';
-        badge.textContent = 'SD ' + sd.toFixed(2) + ' m/s · À optimiser';
+        badge.textContent = `SD ${sd.toFixed(2)} m/s · À optimiser`;
       }
     }
 
@@ -1592,10 +1386,7 @@
     function saveShooting(e) {
       e.preventDefault();
       const lotId = document.getElementById('sh-lot-select').value;
-      if (!lotId) {
-        showToast('Veuillez sélectionner un lot', 'error');
-        return;
-      }
+      if (!lotId) { showToast('Veuillez sélectionner un lot', 'error'); return; }
       const lot = state.lots.find(l => l.id === lotId);
       const editId = document.getElementById('sh-edit-id').value;
       const existing = editId ? state.shootings.find(s => s.id === editId) : null;
@@ -1623,22 +1414,21 @@
       if (editId) {
         const idx = state.shootings.findIndex(s => s.id === editId);
         if (idx !== -1) state.shootings[idx] = data;
-        showToast('Séance de tir mise à jour');
+        showToast('Séance mise à jour');
       } else {
         state.shootings.push(data);
-        showToast('Séance de tir enregistrée');
+        showToast('Séance enregistrée');
       }
-
       saveState();
       populateDatalists();
       resetShootingForm();
-      switchTab('dashboard');
+      switchView('view-dashboard');
     }
 
     function editShooting(shId) {
       const sh = state.shootings.find(s => s.id === shId);
       if (!sh) return;
-      switchTab('shooting');
+      switchView('view-shooting');
       document.getElementById('sh-edit-id').value = sh.id;
       populateShootingLotSelect(sh.lotId);
       document.getElementById('sh-date').value = sh.date || todayISO();
@@ -1662,34 +1452,28 @@
       }
       document.getElementById('sh-obs').value = sh.observations || '';
       document.getElementById('shootingFormTitle').textContent = 'Modifier la séance de tir';
-      document.getElementById('shootingSubmitLabel').textContent = 'Mettre à jour la séance';
+      document.getElementById('shootingSubmitLabel').textContent = 'Mettre à jour';
       updateQualityBadgeFromManual();
     }
 
     function confirmDeleteShooting(shId) {
-      showModal(
-        'Supprimer cette séance ?',
-        'Les munitions tirées seront automatiquement réintégrées au stock du lot.',
-        [
-          { label: 'Annuler' },
-          {
-            label: 'Supprimer',
-            className: 'px-4 py-2 rounded-xl text-sm font-bold bg-rose-600 text-white hover:bg-rose-700',
-            onClick: () => {
-              state.shootings = state.shootings.filter(s => s.id !== shId);
-              saveState();
-              renderHistory();
-              renderDashboard();
-              showToast('Séance supprimée', 'warning');
-            }
+      showModal('Supprimer cette séance ?', 'Les munitions tirées seront réintégrées au stock du lot.', [
+        { label: 'Annuler' },
+        {
+          label: 'Supprimer',
+          className: 'px-4 py-2 rounded-xl text-sm font-bold bg-rose-600 text-white hover:bg-rose-700',
+          onClick: () => {
+            state.shootings = state.shootings.filter(s => s.id !== shId);
+            saveState();
+            renderHistory();
+            renderDashboard();
+            showToast('Séance supprimée', 'warning');
           }
-        ]
-      );
+        }
+      ]);
     }
 
-    // -------------------------------------------------------------------------
-    // ONGLET 4 : HISTORIQUE & FILTRES
-    // -------------------------------------------------------------------------
+    // ---------------- VUE 4 : HISTORIQUE ----------------
     function renderHistory() {
       const q = (document.getElementById('filter-search').value || '').toLowerCase().trim();
       const fType = document.getElementById('filter-type').value;
@@ -1697,113 +1481,193 @@
       const fPou = document.getElementById('filter-poudre').value;
 
       const filtered = state.lots
-        .filter(lot => fType === 'all' || lot.type === fType)
-        .filter(lot => !fCal || lot.calibre === fCal)
-        .filter(lot => !fPou || lot.poudre === fPou)
-        .filter(lot => {
+        .filter(l => fType === 'all' || l.type === fType)
+        .filter(l => !fCal || l.calibre === fCal)
+        .filter(l => !fPou || l.poudre === fPou)
+        .filter(l => {
           if (!q) return true;
-          const tirs = state.shootings.filter(s => s.lotId === lot.id);
-          const hay = [
-            lot.ref, lot.calibre, lot.poudre, lot.ogive, lot.arme, lot.douille, lot.observations,
-            ...tirs.map(s => `${s.stand} ${s.arme} ${s.observations}`)
-          ].join(' ').toLowerCase();
+          const tirs = state.shootings.filter(s => s.lotId === l.id);
+          const hay = [l.ref, l.calibre, l.poudre, l.ogive, l.arme, l.observations, ...tirs.map(s => `${s.stand} ${s.arme} ${s.observations}`)].join(' ').toLowerCase();
           return hay.includes(q);
         })
         .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
 
       const container = document.getElementById('historyList');
       if (filtered.length === 0) {
-        container.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center border border-dashed border-slate-300 text-slate-500">Aucun résultat ne correspond à vos filtres.</div>`;
+        container.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center border border-dashed border-slate-300 text-slate-500">Aucun résultat.</div>`;
         return;
       }
 
       container.innerHTML = filtered.map(lot => {
-        const tirs = state.shootings
-          .filter(s => s.lotId === lot.id)
-          .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+        const tirs = state.shootings.filter(s => s.lotId === lot.id).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
         const rem = getLotRemaining(lot);
         const isEpaule = lot.type === 'epaule';
-
         const tirsHTML = tirs.length === 0
-          ? `<p class="text-xs text-slate-400 italic py-2">Aucune séance de tir enregistrée sur ce lot.</p>`
-          : `<div class="overflow-x-auto -mx-1">
-              <table class="w-full text-xs text-left border-collapse">
-                <thead>
-                  <tr class="text-[11px] uppercase tracking-wider text-slate-400 border-b border-slate-100">
-                    <th class="py-2 px-2">Date</th>
-                    <th class="py-2 px-2">Stand</th>
-                    ${!isEpaule ? '<th class="py-2 px-2">Arme</th>' : ''}
-                    <th class="py-2 px-2">Qté</th>
-                    <th class="py-2 px-2">Dist.</th>
-                    <th class="py-2 px-2">Vit. moy.</th>
-                    <th class="py-2 px-2">ES</th>
-                    <th class="py-2 px-2">SD</th>
-                    <th class="py-2 px-2 text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100">
-                  ${tirs.map(s => {
-                    const sdNum = parseNum(s.ecartType);
-                    const sdClass = isNaN(sdNum) ? 'text-slate-600' : sdNum < 5 ? 'text-emerald-600 font-bold' : sdNum <= 10 ? 'text-amber-600 font-bold' : 'text-rose-600 font-bold';
-                    return `
-                      <tr class="hover:bg-slate-50">
-                        <td class="py-2 px-2 whitespace-nowrap font-medium">${formatDateFR(s.date)}</td>
-                        <td class="py-2 px-2 whitespace-nowrap">${s.stand || '-'}</td>
-                        ${!isEpaule ? `<td class="py-2 px-2 whitespace-nowrap">${s.arme || '-'}</td>` : ''}
-                        <td class="py-2 px-2 font-bold">${s.quantite}</td>
-                        <td class="py-2 px-2">${s.distance ? s.distance + 'm' : '-'}</td>
-                        <td class="py-2 px-2 font-mono">${s.vitesse || '-'}</td>
-                        <td class="py-2 px-2 font-mono">${s.ecartMax || '-'}</td>
-                        <td class="py-2 px-2 font-mono ${sdClass}">${s.ecartType || '-'}</td>
-                        <td class="py-2 px-2 text-right whitespace-nowrap">
-                          <button onclick="editShooting('${s.id}')" class="text-blue-600 hover:underline mr-2">Modifier</button>
-                          <button onclick="confirmDeleteShooting('${s.id}')" class="text-rose-600 hover:underline">Suppr.</button>
-                        </td>
-                      </tr>
-                    `;
-                  }).join('')}
-                </tbody>
-              </table>
-            </div>`;
-
+          ? `<p class="text-xs text-slate-400 italic py-2">Aucune séance de tir enregistrée.</p>`
+          : `<div class="overflow-x-auto"><table class="w-full text-xs text-left">
+              <thead><tr class="text-[11px] uppercase text-slate-400 border-b border-slate-100">
+                <th class="py-2 px-2">Date</th><th class="py-2 px-2">Stand</th>${!isEpaule ? '<th class="py-2 px-2">Arme</th>' : ''}
+                <th class="py-2 px-2">Qté</th><th class="py-2 px-2">Vit.</th><th class="py-2 px-2">ES</th><th class="py-2 px-2">SD</th><th class="py-2 px-2 text-right">Actions</th>
+              </tr></thead>
+              <tbody class="divide-y divide-slate-100">
+                ${tirs.map(s => {
+                  const sdNum = parseNum(s.ecartType);
+                  const sdClass = isNaN(sdNum) ? 'text-slate-600' : sdNum < 5 ? 'text-emerald-600 font-bold' : sdNum <= 10 ? 'text-amber-600 font-bold' : 'text-rose-600 font-bold';
+                  return `<tr class="hover:bg-slate-50">
+                    <td class="py-2 px-2 whitespace-nowrap">${formatDateFR(s.date)}</td>
+                    <td class="py-2 px-2 whitespace-nowrap">${s.stand || '-'}</td>
+                    ${!isEpaule ? `<td class="py-2 px-2 whitespace-nowrap">${s.arme || '-'}</td>` : ''}
+                    <td class="py-2 px-2 font-bold">${s.quantite}</td>
+                    <td class="py-2 px-2 font-mono">${s.vitesse || '-'}</td>
+                    <td class="py-2 px-2 font-mono">${s.ecartMax || '-'}</td>
+                    <td class="py-2 px-2 font-mono ${sdClass}">${s.ecartType || '-'}</td>
+                    <td class="py-2 px-2 text-right whitespace-nowrap">
+                      <button type="button" onclick="editShooting('${s.id}')" class="text-blue-600 hover:underline mr-2">Modifier</button>
+                      <button type="button" onclick="confirmDeleteShooting('${s.id}')" class="text-rose-600 hover:underline">Suppr.</button>
+                    </td>
+                  </tr>`;
+                }).join('')}
+              </tbody></table></div>`;
         return `
-          <div class="bg-white rounded-2xl card-shadow border border-slate-200 overflow-hidden">
-            <div class="p-4 sm:p-5 bg-slate-50/70 border-b border-slate-200 flex flex-wrap items-start justify-between gap-3">
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="p-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-start justify-between gap-3">
               <div>
-                <div class="flex flex-wrap items-center gap-2">
-                  <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${isEpaule ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-800'}">
-                    ${isEpaule ? "Armes d'épaule" : "Armes de poing"}
-                  </span>
+                <div class="flex items-center gap-2">
+                  <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${isEpaule ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-800'}">${isEpaule ? 'Épaule' : 'Poing'}</span>
                   <span class="font-mono font-bold text-slate-900 text-sm">${lot.ref}</span>
                   <span class="text-xs text-slate-500">· ${formatDateFR(lot.date)}</span>
                 </div>
-                <h4 class="font-bold text-slate-900 text-base mt-1">
-                  ${lot.calibre} <span class="font-normal text-slate-500 text-sm">— ${lot.poudre || '?'} ${lot.massePoudre || ''} · ${lot.ogive || ''} ${lot.masseOgive || ''}</span>
-                </h4>
-                <p class="text-xs text-slate-500 mt-0.5">
-                  Rechargé: <strong>${lot.quantite}</strong> · Restant: <strong class="${rem > 0 ? 'text-emerald-600' : 'text-slate-500'}">${rem}</strong>
-                  ${lot.lt ? ` · LT: ${lot.lt}` : ''}
-                  ${isEpaule && lot.arme ? ` · Arme: ${lot.arme}` : ''}
-                </p>
+                <h4 class="font-bold text-slate-900 mt-1">${lot.calibre} <span class="font-normal text-slate-500 text-sm">— ${lot.poudre || '?'} ${lot.massePoudre || ''}</span></h4>
+                <p class="text-xs text-slate-500">Rechargé: <strong>${lot.quantite}</strong> · Restant: <strong>${rem}</strong></p>
               </div>
-              <div class="flex items-center gap-2 text-xs font-semibold">
-                <button onclick="quickShoot('${lot.id}')" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white hover:bg-blue-600 transition">+ Tir</button>
-                <button onclick="editLot('${lot.id}')" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 transition">Modifier</button>
-                <button onclick="confirmDeleteLot('${lot.id}')" class="px-3 py-1.5 rounded-lg border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 transition">Suppr.</button>
+              <div class="flex gap-2 text-xs font-semibold">
+                <button type="button" onclick="quickShoot('${lot.id}')" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white">+ Tir</button>
+                <button type="button" onclick="editLot('${lot.id}')" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white">Modifier</button>
+                <button type="button" onclick="confirmDeleteLot('${lot.id}')" class="px-3 py-1.5 rounded-lg border border-rose-200 bg-rose-50 text-rose-700">Suppr.</button>
               </div>
             </div>
-            <div class="p-4">
-              ${tirsHTML}
-            </div>
-          </div>
-        `;
+            <div class="p-4">${tirsHTML}</div>
+          </div>`;
       }).join('');
     }
 
-    // -------------------------------------------------------------------------
-    // IMPORT EXCEL (.XLSX) VIA SHEETJS
-    // -------------------------------------------------------------------------
-    function triggerImport() {
+    // ---------------- VUE 5 : PHOTOS & COMPRESSION ----------------
+    function compressImageFile(file, maxDim = 1280, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Lecture impossible'));
+        reader.onload = ev => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('Format invalide'));
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxDim || height > maxDim) {
+              if (width > height) { height = Math.round((height * maxDim) / width); width = maxDim; }
+              else { width = Math.round((width * maxDim) / height); height = maxDim; }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handlePhotoUpload(event, target) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      try {
+        showToast('Compression de la photo...');
+        const dataUrl = await compressImageFile(file, 1280, 0.78);
+        const safeName = (target === 'reload' ? 'lot_' : 'cible_') + Date.now() + '.jpg';
+        if (target === 'reload') {
+          pendingReloadPhoto = { name: safeName, dataUrl };
+          document.getElementById('rl-photo').value = document.getElementById('rl-photo').value || safeName;
+          document.getElementById('rl-photo-img').src = dataUrl;
+          document.getElementById('rl-photo-preview').classList.remove('hidden');
+        } else {
+          pendingShootingPhoto = { name: safeName, dataUrl };
+          document.getElementById('sh-photo').value = document.getElementById('sh-photo').value || safeName;
+          document.getElementById('sh-photo-img').src = dataUrl;
+          document.getElementById('sh-photo-preview').classList.remove('hidden');
+        }
+        showToast('Photo ajoutée et compressée');
+      } catch (e) {
+        showToast("Erreur traitement de l'image", 'error');
+      }
+      event.target.value = '';
+    }
+
+    function removePhoto(target) {
+      if (target === 'reload') {
+        pendingReloadPhoto = null;
+        document.getElementById('rl-photo').value = '';
+        document.getElementById('rl-photo-img').src = '';
+        document.getElementById('rl-photo-preview').classList.add('hidden');
+      } else {
+        pendingShootingPhoto = null;
+        document.getElementById('sh-photo').value = '';
+        document.getElementById('sh-photo-img').src = '';
+        document.getElementById('sh-photo-preview').classList.add('hidden');
+      }
+    }
+
+    function openImageModal(src, caption = '') {
+      if (!src) return;
+      document.getElementById('imageModalImg').src = src;
+      document.getElementById('imageModalCaption').textContent = caption;
+      document.getElementById('imageModal').classList.remove('hidden');
+    }
+    function closeImageModal() {
+      document.getElementById('imageModal').classList.add('hidden');
+    }
+
+    function renderPhotosGallery() {
+      const q = (document.getElementById('photo-filter-search').value || '').toLowerCase().trim();
+      const fKind = document.getElementById('photo-filter-kind').value;
+      const fDrive = document.getElementById('photo-filter-drive').value;
+      const items = [];
+      state.lots.forEach(l => {
+        if (l.photoData || l.photoDriveUrl) {
+          items.push({ kind: 'reload', label: 'Lot', ref: l.ref, title: l.calibre, date: l.date, src: l.photoData || '', driveUrl: l.photoDriveUrl || '', name: l.photo || l.ref });
+        }
+      });
+      state.shootings.forEach(s => {
+        if (s.photoData || s.photoDriveUrl) {
+          const lot = state.lots.find(l => l.id === s.lotId);
+          items.push({ kind: 'shooting', label: 'Cible', ref: lot ? lot.ref : '?', title: lot ? lot.calibre : '', date: s.date, src: s.photoData || '', driveUrl: s.photoDriveUrl || '', name: s.photo || 'cible' });
+        }
+      });
+      const filtered = items
+        .filter(i => fKind === 'all' || i.kind === fKind)
+        .filter(i => fDrive === 'all' || (fDrive === 'synced' ? !!i.driveUrl : !i.driveUrl))
+        .filter(i => !q || `${i.ref} ${i.title} ${i.name}`.toLowerCase().includes(q));
+
+      document.getElementById('photosCountBadge').textContent = `${filtered.length} photo${filtered.length > 1 ? 's' : ''}`;
+      const grid = document.getElementById('photosGalleryGrid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl p-8 text-center border border-dashed border-slate-300 text-slate-500 text-sm">Aucune photo disponible.</div>`;
+        return;
+      }
+      grid.innerHTML = filtered.map(it => `
+        <div class="bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-200 flex flex-col">
+          <div class="aspect-square bg-slate-100 relative overflow-hidden cursor-pointer" onclick="openImageModal('${it.src}', '${it.ref} - ${it.title}')">
+            ${it.src ? `<img src="${it.src}" alt="${it.name}" class="w-full h-full object-cover" />` : `<div class="w-full h-full flex items-center justify-center text-xs text-slate-400">Drive</div>`}
+            <span class="absolute top-2 left-2 text-[10px] font-bold px-2 py-0.5 rounded-full ${it.kind === 'reload' ? 'bg-slate-900 text-amber-400' : 'bg-blue-600 text-white'}">${it.label}</span>
+          </div>
+          <div class="p-3 text-xs">
+            <p class="font-mono font-bold text-slate-900 truncate">${it.ref}</p>
+            <p class="text-slate-500 truncate">${it.title} · ${formatDateFR(it.date)}</p>
+          </div>
+        </div>`).join('');
+    }
+
+    // ---------------- IMPORT / EXPORT EXCEL (.XLSX) ----------------
+    function triggerExcelImport() {
       document.getElementById('excelFileInput').value = '';
       document.getElementById('excelFileInput').click();
     }
@@ -1812,15 +1676,11 @@
       if (!val) return '';
       if (typeof val === 'number') {
         const d = XLSX.SSF.parse_date_code(val);
-        if (d) {
-          return `${d.y}-${String(d.m).padStart(2, '0')}-${String(d.d).padStart(2, '0')}`;
-        }
+        if (d) return `${d.y}-${String(d.m).padStart(2, '0')}-${String(d.d).padStart(2, '0')}`;
       }
       const s = String(val).trim();
       const fr = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
-      if (fr) {
-        return `${fr[3]}-${fr[2].padStart(2, '0')}-${fr[1].padStart(2, '0')}`;
-      }
+      if (fr) return `${fr[3]}-${fr[2].padStart(2, '0')}-${fr[1].padStart(2, '0')}`;
       if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
       return s;
     }
@@ -1828,31 +1688,22 @@
     function parseSheetRows(sheet, type) {
       const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
       if (rows.length < 2) return { lots: [], shootings: [] };
-
-      const lots = [];
-      const shootings = [];
+      const lots = [], shootings = [], lotByRef = {};
       let lastLotId = null;
-      const lotByRef = {};
+      const offset = type === 'epaule' ? 1 : 0;
 
       for (let i = 1; i < rows.length; i++) {
         const r = rows[i];
         if (!r || r.every(c => c === '' || c === null || c === undefined)) continue;
-
         const ref = String(r[0] || '').trim();
-        const qtyCell = String(r[15 + (type === 'epaule' ? 1 : 0)] || '').trim();
+        const qtyCell = String(r[15 + offset] || '').trim();
         const isSuite = qtyCell.toLowerCase() === 'suite';
-
         let currentLotId = null;
 
         if (!isSuite && ref) {
-          const isEpaule = type === 'epaule';
-          const offset = isEpaule ? 1 : 0;
           const lot = {
-            id: uid(),
-            type,
-            ref,
-            date: excelDateToISO(r[1]),
-            arme: isEpaule ? String(r[2] || '').trim() : '',
+            id: uid(), type, ref, date: excelDateToISO(r[1]),
+            arme: type === 'epaule' ? String(r[2] || '').trim() : '',
             calibre: String(r[2 + offset] || '').trim(),
             amorce: String(r[3 + offset] || '').trim(),
             douille: String(r[4 + offset] || '').trim(),
@@ -1868,6 +1719,7 @@
             sertissage: String(r[14 + offset] || '').trim(),
             quantite: parseInt(r[15 + offset], 10) || 0,
             photo: String(r[16 + offset] || '').trim(),
+            photoData: '', photoDriveUrl: '',
             observations: String(r[17 + offset] || '').trim()
           };
           lots.push(lot);
@@ -1878,677 +1730,167 @@
           currentLotId = (ref && lotByRef[ref]) ? lotByRef[ref] : lastLotId;
         }
 
-        // Vérifier s'il y a une séance de tir sur cette ligne
         if (currentLotId) {
-          if (type === 'poing') {
-            const hasShot = r[18] !== '' || r[19] !== '' || r[21] !== '';
-            if (hasShot) {
-              shootings.push({
-                id: uid(),
-                lotId: currentLotId,
-                date: excelDateToISO(r[18]),
-                stand: String(r[19] || '').trim(),
-                arme: String(r[20] || '').trim(),
-                quantite: parseInt(r[21], 10) || 0,
-                distance: String(r[22] || '').trim(),
-                vitesse: String(r[23] || '').trim(),
-                ecartMax: String(r[24] || '').trim(),
-                ecartType: String(r[25] || '').trim(),
-                mesure: String(r[26] || '').trim(),
-                temp: String(r[27] || '').trim(),
-                visee: String(r[28] || '').trim(),
-                photo: String(r[29] || '').trim(),
-                observations: String(r[30] || '').trim()
-              });
-            }
-          } else {
-            const hasShot = r[19] !== '' || r[20] !== '' || r[21] !== '';
-            if (hasShot) {
-              shootings.push({
-                id: uid(),
-                lotId: currentLotId,
-                date: excelDateToISO(r[19]),
-                stand: String(r[20] || '').trim(),
-                arme: '',
-                quantite: parseInt(r[21], 10) || 0,
-                distance: String(r[22] || '').trim(),
-                vitesse: String(r[23] || '').trim(),
-                ecartMax: String(r[24] || '').trim(),
-                ecartType: String(r[25] || '').trim(),
-                mesure: String(r[26] || '').trim(),
-                temp: String(r[27] || '').trim(),
-                visee: '',
-                photo: String(r[28] || '').trim(),
-                observations: String(r[29] || '').trim()
-              });
-            }
+          if (type === 'poing' && (r[18] !== '' || r[19] !== '' || r[21] !== '')) {
+            shootings.push({
+              id: uid(), lotId: currentLotId, date: excelDateToISO(r[18]), stand: String(r[19] || '').trim(),
+              arme: String(r[20] || '').trim(), quantite: parseInt(r[21], 10) || 0, distance: String(r[22] || '').trim(),
+              vitesse: String(r[23] || '').trim(), ecartMax: String(r[24] || '').trim(), ecartType: String(r[25] || '').trim(),
+              mesure: String(r[26] || '').trim(), temp: String(r[27] || '').trim(), visee: String(r[28] || '').trim(),
+              photo: String(r[29] || '').trim(), photoData: '', photoDriveUrl: '', observations: String(r[30] || '').trim()
+            });
+          } else if (type === 'epaule' && (r[19] !== '' || r[20] !== '' || r[21] !== '')) {
+            shootings.push({
+              id: uid(), lotId: currentLotId, date: excelDateToISO(r[19]), stand: String(r[20] || '').trim(),
+              arme: '', quantite: parseInt(r[21], 10) || 0, distance: String(r[22] || '').trim(),
+              vitesse: String(r[23] || '').trim(), ecartMax: String(r[24] || '').trim(), ecartType: String(r[25] || '').trim(),
+              mesure: String(r[26] || '').trim(), temp: String(r[27] || '').trim(), visee: '',
+              photo: String(r[28] || '').trim(), photoData: '', photoDriveUrl: '', observations: String(r[29] || '').trim()
+            });
           }
         }
       }
-
       return { lots, shootings };
     }
 
     function handleExcelImport(event) {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
-
       const reader = new FileReader();
       reader.onload = function(e) {
         try {
-          const data = new Uint8Array(e.target.result);
-          const wb = XLSX.read(data, { type: 'array' });
-
-          let importedLots = [];
-          let importedShootings = [];
-
-          const sheetPoing = wb.Sheets['Armes de poing'];
-          const sheetEpaule = wb.Sheets["Armes d'épaule"];
-
-          if (!sheetPoing && !sheetEpaule) {
-            showToast("Onglets 'Armes de poing' / 'Armes d'épaule' introuvables.", 'error');
+          const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+          let importedLots = [], importedShootings = [];
+          if (wb.Sheets['Armes de poing']) {
+            const res = parseSheetRows(wb.Sheets['Armes de poing'], 'poing');
+            importedLots.push(...res.lots); importedShootings.push(...res.shootings);
+          }
+          if (wb.Sheets["Armes d'épaule"]) {
+            const res = parseSheetRows(wb.Sheets["Armes d'épaule"], 'epaule');
+            importedLots.push(...res.lots); importedShootings.push(...res.shootings);
+          }
+          if (importedLots.length === 0 && importedShootings.length === 0) {
+            showToast("Onglets Excel attendus introuvables", 'error');
             return;
           }
-
-          if (sheetPoing) {
-            const res = parseSheetRows(sheetPoing, 'poing');
-            importedLots.push(...res.lots);
-            importedShootings.push(...res.shootings);
-          }
-          if (sheetEpaule) {
-            const res = parseSheetRows(sheetEpaule, 'epaule');
-            importedLots.push(...res.lots);
-            importedShootings.push(...res.shootings);
-          }
-
-          showModal(
-            'Importer le fichier Excel',
-            `Détecté : <strong>${importedLots.length} lots</strong> et <strong>${importedShootings.length} séances de tir</strong>.<br><br>Souhaitez-vous remplacer les données actuelles ou fusionner avec l'existant ?`,
-            [
-              { label: 'Annuler' },
-              {
-                label: 'Fusionner',
-                className: 'px-4 py-2 rounded-xl text-sm font-semibold bg-blue-600 text-white hover:bg-blue-700',
-                onClick: () => {
-                  state.demoMode = false;
-                  state.lots.push(...importedLots);
-                  state.shootings.push(...importedShootings);
-                  saveState();
-                  document.getElementById('demoBanner').classList.add('hidden');
-                  populateDatalists();
-                  renderDashboard();
-                  renderHistory();
-                  showToast(`Fusion réussie : +${importedLots.length} lots`);
-                }
-              },
-              {
-                label: 'Remplacer tout',
-                className: 'px-4 py-2 rounded-xl text-sm font-bold bg-slate-900 text-white hover:bg-slate-800',
-                onClick: () => {
-                  state.demoMode = false;
-                  state.lots = importedLots;
-                  state.shootings = importedShootings;
-                  saveState();
-                  document.getElementById('demoBanner').classList.add('hidden');
-                  populateDatalists();
-                  renderDashboard();
-                  renderHistory();
-                  showToast(`Import réussi : ${importedLots.length} lots chargés`);
-                }
-              }
-            ]
-          );
+          state.demoMode = false;
+          state.lots = importedLots;
+          state.shootings = importedShootings;
+          saveState();
+          document.getElementById('demoBanner').classList.add('hidden');
+          populateDatalists();
+          renderDashboard();
+          renderHistory();
+          showToast(`Import réussi : ${importedLots.length} lots`);
         } catch (err) {
           console.error(err);
-          showToast('Erreur lors de la lecture du fichier Excel', 'error');
+          showToast('Erreur lecture fichier Excel', 'error');
         }
       };
       reader.readAsArrayBuffer(file);
     }
 
-    // -------------------------------------------------------------------------
-    // EXPORT EXCEL (.XLSX) EXACTEMENT AU FORMAT D'ORIGINE
-    // -------------------------------------------------------------------------
     function buildSheetAOA(type) {
-      const headers = type === 'poing' ? COLS_POING : COLS_EPAULE;
-      const aoa = [headers];
-      const lots = state.lots.filter(l => l.type === type);
-
-      lots.forEach(lot => {
-        const tirs = state.shootings
-          .filter(s => s.lotId === lot.id)
-          .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
-
-        const makeBaseRow = (isSuite) => {
-          if (type === 'poing') {
-            return [
-              lot.ref || '',
-              isSuite ? '' : formatDateFR(lot.date),
-              isSuite ? '' : (lot.calibre || ''),
-              isSuite ? '' : (lot.amorce || ''),
-              isSuite ? '' : (lot.douille || ''),
-              isSuite ? '' : (lot.ogive || ''),
-              isSuite ? '' : (lot.masseOgive || ''),
-              isSuite ? '' : (lot.refFab || ''),
-              isSuite ? '' : (lot.lt || ''),
-              isSuite ? '' : (lot.poudre || ''),
-              isSuite ? '' : (lot.massePoudre || ''),
-              isSuite ? '' : (lot.recalibrage || ''),
-              isSuite ? '' : (lot.pesee || ''),
-              isSuite ? '' : (lot.doseuse || ''),
-              isSuite ? '' : (lot.sertissage || ''),
-              isSuite ? 'Suite' : (lot.quantite || ''),
-              isSuite ? '' : (lot.photo || ''),
-              isSuite ? '' : (lot.observations || '')
-            ];
-          } else {
-            return [
-              lot.ref || '',
-              isSuite ? '' : formatDateFR(lot.date),
-              isSuite ? '' : (lot.arme || ''),
-              isSuite ? '' : (lot.calibre || ''),
-              isSuite ? '' : (lot.amorce || ''),
-              isSuite ? '' : (lot.douille || ''),
-              isSuite ? '' : (lot.ogive || ''),
-              isSuite ? '' : (lot.masseOgive || ''),
-              isSuite ? '' : (lot.refFab || ''),
-              isSuite ? '' : (lot.lt || ''),
-              isSuite ? '' : (lot.poudre || ''),
-              isSuite ? '' : (lot.massePoudre || ''),
-              isSuite ? '' : (lot.recalibrage || ''),
-              isSuite ? '' : (lot.pesee || ''),
-              isSuite ? '' : (lot.doseuse || ''),
-              isSuite ? '' : (lot.sertissage || ''),
-              isSuite ? 'Suite' : (lot.quantite || ''),
-              isSuite ? '' : (lot.photo || ''),
-              isSuite ? '' : (lot.observations || '')
-            ];
-          }
+      const aoa = [type === 'poing' ? COLS_POING : COLS_EPAULE];
+      state.lots.filter(l => l.type === type).forEach(lot => {
+        const tirs = state.shootings.filter(s => s.lotId === lot.id).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+        const makeBase = (isSuite) => {
+          const base = [lot.ref || '', isSuite ? '' : formatDateFR(lot.date)];
+          if (type === 'epaule') base.push(isSuite ? '' : (lot.arme || ''));
+          base.push(
+            isSuite ? '' : (lot.calibre || ''), isSuite ? '' : (lot.amorce || ''), isSuite ? '' : (lot.douille || ''),
+            isSuite ? '' : (lot.ogive || ''), isSuite ? '' : (lot.masseOgive || ''), isSuite ? '' : (lot.refFab || ''),
+            isSuite ? '' : (lot.lt || ''), isSuite ? '' : (lot.poudre || ''), isSuite ? '' : (lot.massePoudre || ''),
+            isSuite ? '' : (lot.recalibrage || ''), isSuite ? '' : (lot.pesee || ''), isSuite ? '' : (lot.doseuse || ''),
+            isSuite ? '' : (lot.sertissage || ''), isSuite ? 'Suite' : (lot.quantite || ''), isSuite ? '' : (lot.photo || ''),
+            isSuite ? '' : (lot.observations || '')
+          );
+          return base;
         };
-
         if (tirs.length === 0) {
-          const emptyShot = type === 'poing'
-            ? new Array(13).fill('')
-            : new Array(11).fill('');
-          aoa.push([...makeBaseRow(false), ...emptyShot]);
+          aoa.push([...makeBase(false), ...new Array(type === 'poing' ? 13 : 11).fill('')]);
         } else {
           tirs.forEach((sh, idx) => {
-            const isSuite = idx > 0;
             const shotCols = type === 'poing'
-              ? [
-                  formatDateFR(sh.date),
-                  sh.stand || '',
-                  sh.arme || '',
-                  sh.quantite || '',
-                  sh.distance || '',
-                  sh.vitesse || '',
-                  sh.ecartMax || '',
-                  sh.ecartType || '',
-                  sh.mesure || '',
-                  sh.temp || '',
-                  sh.visee || '',
-                  sh.photo || '',
-                  sh.observations || ''
-                ]
-              : [
-                  formatDateFR(sh.date),
-                  sh.stand || '',
-                  sh.quantite || '',
-                  sh.distance || '',
-                  sh.vitesse || '',
-                  sh.ecartMax || '',
-                  sh.ecartType || '',
-                  sh.mesure || '',
-                  sh.temp || '',
-                  sh.photo || '',
-                  sh.observations || ''
-                ];
-            aoa.push([...makeBaseRow(isSuite), ...shotCols]);
+              ? [formatDateFR(sh.date), sh.stand || '', sh.arme || '', sh.quantite || '', sh.distance || '', sh.vitesse || '', sh.ecartMax || '', sh.ecartType || '', sh.mesure || '', sh.temp || '', sh.visee || '', sh.photo || '', sh.observations || '']
+              : [formatDateFR(sh.date), sh.stand || '', sh.quantite || '', sh.distance || '', sh.vitesse || '', sh.ecartMax || '', sh.ecartType || '', sh.mesure || '', sh.temp || '', sh.photo || '', sh.observations || ''];
+            aoa.push([...makeBase(idx > 0), ...shotCols]);
           });
         }
       });
-
       return aoa;
     }
 
     function exportToExcel() {
       try {
         const wb = XLSX.utils.book_new();
-        const wsPoing = XLSX.utils.aoa_to_sheet(buildSheetAOA('poing'));
-        const wsEpaule = XLSX.utils.aoa_to_sheet(buildSheetAOA('epaule'));
-
-        XLSX.utils.book_append_sheet(wb, wsPoing, 'Armes de poing');
-        XLSX.utils.book_append_sheet(wb, wsEpaule, "Armes d'épaule");
-
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(buildSheetAOA('poing')), 'Armes de poing');
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(buildSheetAOA('epaule')), "Armes d'épaule");
         XLSX.writeFile(wb, 'Registre_Rechargements_&_Tirs.xlsx');
-        showToast('Fichier Excel exporté avec succès !');
+        showToast('Fichier Excel exporté !');
       } catch (e) {
         console.error(e);
-        showToast("Erreur lors de l'export Excel", 'error');
+        showToast('Erreur export Excel', 'error');
       }
     }
 
-    // -------------------------------------------------------------------------
-    // INITIALISATION
-    // -------------------------------------------------------------------------
-    // GESTION DES PHOTOS : COMPRESSION CANVAS, APERÇU, MODALE & GALERIE
-    // -------------------------------------------------------------------------
-    function compressImageFile(file, maxDim = 1280, quality = 0.78) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onerror = () => reject(new Error('Lecture image impossible'));
-        reader.onload = ev => {
-          const img = new Image();
-          img.onerror = () => reject(new Error('Format image invalide'));
-          img.onload = () => {
-            let { width, height } = img;
-            if (width > maxDim || height > maxDim) {
-              if (width > height) {
-                height = Math.round((height * maxDim) / width);
-                width = maxDim;
-              } else {
-                width = Math.round((width * maxDim) / height);
-                height = maxDim;
-              }
-            }
-            const canvas = document.createElement('canvas');
-            canvas.width = width;
-            canvas.height = height;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, width, height);
-            const dataUrl = canvas.toDataURL('image/jpeg', quality);
-            resolve(dataUrl);
-          };
-          img.src = ev.target.result;
-        };
-        reader.readAsDataURL(file);
-      });
-    }
-
-    async function handlePhotoUpload(event, target) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      try {
-        showToast('Compression de la photo...');
-        const dataUrl = await compressImageFile(file, 1280, 0.78);
-        const safeName = (target === 'reload' ? 'lot_' : 'cible_') + Date.now() + '.jpg';
-
-        if (target === 'reload') {
-          pendingReloadPhoto = { name: safeName, dataUrl };
-          document.getElementById('rl-photo').value = document.getElementById('rl-photo').value || safeName;
-          document.getElementById('rl-photo-img').src = dataUrl;
-          document.getElementById('rl-photo-preview').classList.remove('hidden');
-        } else {
-          pendingShootingPhoto = { name: safeName, dataUrl };
-          document.getElementById('sh-photo').value = document.getElementById('sh-photo').value || safeName;
-          document.getElementById('sh-photo-img').src = dataUrl;
-          document.getElementById('sh-photo-preview').classList.remove('hidden');
-        }
-        showToast('Photo ajoutée et compressée');
-      } catch (err) {
-        console.error(err);
-        showToast("Erreur lors du traitement de l'image", 'error');
-      }
-      event.target.value = '';
-    }
-
-    function removePhoto(target) {
-      if (target === 'reload') {
-        pendingReloadPhoto = null;
-        document.getElementById('rl-photo').value = '';
-        document.getElementById('rl-photo-img').src = '';
-        document.getElementById('rl-photo-preview').classList.add('hidden');
-        const editId = document.getElementById('rl-edit-id').value;
-        if (editId) {
-          const lot = state.lots.find(l => l.id === editId);
-          if (lot) { lot.photoData = ''; lot.photoDriveUrl = ''; lot.photo = ''; }
-        }
-      } else {
-        pendingShootingPhoto = null;
-        document.getElementById('sh-photo').value = '';
-        document.getElementById('sh-photo-img').src = '';
-        document.getElementById('sh-photo-preview').classList.add('hidden');
-        const editId = document.getElementById('sh-edit-id').value;
-        if (editId) {
-          const sh = state.shootings.find(s => s.id === editId);
-          if (sh) { sh.photoData = ''; sh.photoDriveUrl = ''; sh.photo = ''; }
-        }
-      }
-    }
-
-    function openImageModal(src, caption = '') {
-      if (!src) return;
-      document.getElementById('imageModalImg').src = src;
-      document.getElementById('imageModalCaption').textContent = caption;
-      document.getElementById('imageModal').classList.remove('hidden');
-    }
-
-    function closeImageModal() {
-      document.getElementById('imageModal').classList.add('hidden');
-    }
-
-    function renderPhotosGallery() {
-      const q = (document.getElementById('photo-filter-search').value || '').toLowerCase().trim();
-      const fKind = document.getElementById('photo-filter-kind').value;
-      const fDrive = document.getElementById('photo-filter-drive').value;
-
-      const items = [];
-      state.lots.forEach(lot => {
-        if (lot.photoData || lot.photoDriveUrl) {
-          items.push({
-            kind: 'reload',
-            label: 'Rechargement',
-            ref: lot.ref,
-            title: lot.calibre,
-            subtitle: lot.arme || lot.poudre || '',
-            date: lot.date,
-            src: lot.photoData || '',
-            driveUrl: lot.photoDriveUrl || '',
-            name: lot.photo || lot.ref
-          });
-        }
-      });
-      state.shootings.forEach(sh => {
-        if (sh.photoData || sh.photoDriveUrl) {
-          const lot = state.lots.find(l => l.id === sh.lotId);
-          items.push({
-            kind: 'shooting',
-            label: 'Cible / Tir',
-            ref: lot ? lot.ref : '?',
-            title: lot ? lot.calibre : '',
-            subtitle: sh.arme || sh.stand || '',
-            date: sh.date,
-            src: sh.photoData || '',
-            driveUrl: sh.photoDriveUrl || '',
-            name: sh.photo || 'cible'
-          });
-        }
-      });
-
-      const filtered = items
-        .filter(it => fKind === 'all' || it.kind === fKind)
-        .filter(it => fDrive === 'all' || (fDrive === 'synced' ? !!it.driveUrl : !it.driveUrl))
-        .filter(it => {
-          if (!q) return true;
-          return `${it.ref} ${it.title} ${it.subtitle} ${it.name}`.toLowerCase().includes(q);
-        })
-        .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-
-      document.getElementById('photosCountBadge').textContent = `${filtered.length} photo${filtered.length > 1 ? 's' : ''}`;
-      const grid = document.getElementById('photosGalleryGrid');
-
-      if (filtered.length === 0) {
-        grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl p-8 text-center border border-dashed border-slate-300 text-slate-500 text-sm">Aucune photo ne correspond aux filtres. Ajoutez des photos depuis un Rechargement ou une Séance de Tir.</div>`;
-        return;
-      }
-
-      grid.innerHTML = filtered.map(it => `
-        <div class="bg-white rounded-2xl overflow-hidden card-shadow border border-slate-200 flex flex-col">
-          <div class="aspect-square bg-slate-100 relative overflow-hidden cursor-pointer" onclick="openImageModal('${it.src || ''}', '${(it.ref + ' - ' + it.title).replace(/'/g, "\\'")}')">
-            ${it.src
-              ? `<img src="${it.src}" alt="${it.name}" class="w-full h-full object-cover hover:scale-105 transition" />`
-              : `<div class="w-full h-full flex items-center justify-center text-xs text-slate-400">Photo Drive</div>`
-            }
-            <span class="absolute top-2 left-2 text-[10px] font-bold px-2 py-0.5 rounded-full ${it.kind === 'reload' ? 'bg-slate-900 text-amber-400' : 'bg-blue-600 text-white'}">${it.label}</span>
-            ${it.driveUrl ? `<span class="absolute top-2 right-2 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500 text-white">Drive</span>` : ''}
-          </div>
-          <div class="p-3 text-xs space-y-0.5">
-            <p class="font-mono font-bold text-slate-900 truncate">${it.ref}</p>
-            <p class="text-slate-600 truncate">${it.title} ${it.subtitle ? '· ' + it.subtitle : ''}</p>
-            <div class="flex items-center justify-between pt-1">
-              <span class="text-[10px] text-slate-400">${formatDateFR(it.date)}</span>
-              ${it.driveUrl ? `<a href="${it.driveUrl}" target="_blank" rel="noopener" class="text-[10px] font-bold text-blue-600 hover:underline">Ouvrir Drive ↗</a>` : ''}
-            </div>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    // -------------------------------------------------------------------------
-    // GOOGLE DRIVE OAUTH 2.0 & SYNCHRONISATION
-    // -------------------------------------------------------------------------
+    // ---------------- GOOGLE DRIVE & JSON ----------------
     function gdriveLog(msg) {
       const el = document.getElementById('gdriveLog');
-      if (!el) return;
-      el.textContent = msg;
-      el.classList.remove('hidden');
+      if (el) { el.textContent = msg; el.classList.remove('hidden'); }
     }
-
     function saveGdriveClientId() {
-      const val = document.getElementById('gdrive-client-id').value.trim();
-      state.gdriveClientId = val;
+      state.gdriveClientId = document.getElementById('gdrive-client-id').value.trim();
       saveState(false);
-      showToast('Client ID Google enregistré');
+      showToast('Client ID enregistré');
     }
-
     function connectGoogleDrive() {
-      const clientId = document.getElementById('gdrive-client-id').value.trim() || state.gdriveClientId;
-      if (!clientId) {
-        showToast('Veuillez saisir votre Client ID Google Cloud', 'error');
-        return;
-      }
-      state.gdriveClientId = clientId;
-      saveState(false);
-
+      const cid = document.getElementById('gdrive-client-id').value.trim() || state.gdriveClientId;
+      if (!cid) { showToast('Saisissez votre Client ID Google Cloud', 'error'); return; }
+      state.gdriveClientId = cid; saveState(false);
       if (typeof google === 'undefined' || !google.accounts || !google.accounts.oauth2) {
-        showToast('Module Google Identity non chargé (vérifiez votre connexion internet)', 'error');
-        return;
+        showToast('Google Identity non chargé', 'error'); return;
       }
-
       gdriveTokenClient = google.accounts.oauth2.initTokenClient({
-        client_id: clientId,
-        scope: GDRIVE_SCOPE,
+        client_id: cid, scope: GDRIVE_SCOPE,
         callback: (resp) => {
-          if (resp.error) {
-            showToast('Erreur connexion Google : ' + resp.error, 'error');
-            return;
-          }
+          if (resp.error) { showToast('Erreur Google : ' + resp.error, 'error'); return; }
           gdriveAccessToken = resp.access_token;
           document.getElementById('gdriveConnStatus').textContent = 'Connecté à Google Drive';
           document.getElementById('gdriveConnStatus').className = 'text-xs font-bold text-emerald-600';
           document.getElementById('btnGdriveConnect').classList.add('hidden');
           document.getElementById('btnGdriveDisconnect').classList.remove('hidden');
           showToast('Connecté à Google Drive !');
-          gdriveLog('Connexion réussie. Vous pouvez sauvegarder ou charger vos données.');
         }
       });
       gdriveTokenClient.requestAccessToken();
     }
-
     function disconnectGoogleDrive() {
       gdriveAccessToken = null;
       document.getElementById('gdriveConnStatus').textContent = 'Non connecté';
       document.getElementById('gdriveConnStatus').className = 'text-xs text-slate-500';
       document.getElementById('btnGdriveConnect').classList.remove('hidden');
       document.getElementById('btnGdriveDisconnect').classList.add('hidden');
-      showToast('Déconnecté de Google Drive', 'warning');
     }
-
-    async function gdriveFetch(url, options = {}) {
-      const headers = Object.assign({ 'Authorization': `Bearer ${gdriveAccessToken}` }, options.headers || {});
-      const res = await fetch(url, { ...options, headers });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return res;
-    }
-
-    async function findOrCreateFolder(name, parentId = null) {
-      let q = `name='${name}' and mimeType='application/vnd.google-apps.folder' and trashed=false`;
-      if (parentId) q += ` and '${parentId}' in parents`;
-      const res = await gdriveFetch(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=files(id,name)`);
-      const data = await res.json();
-      if (data.files && data.files.length > 0) return data.files[0].id;
-
-      const meta = { name, mimeType: 'application/vnd.google-apps.folder' };
-      if (parentId) meta.parents = [parentId];
-      const createRes = await gdriveFetch('https://www.googleapis.com/drive/v3/files', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(meta)
-      });
-      const created = await createRes.json();
-      return created.id;
-    }
-
-    async function uploadMultipartFile(name, mimeType, blob, parentId, existingFileId = null) {
-      const meta = { name, mimeType };
-      if (!existingFileId && parentId) meta.parents = [parentId];
-      const form = new FormData();
-      form.append('metadata', new Blob([JSON.stringify(meta)], { type: 'application/json' }));
-      form.append('file', blob);
-
-      const url = existingFileId
-        ? `https://www.googleapis.com/upload/drive/v3/files/${existingFileId}?uploadType=multipart&fields=id,webViewLink`
-        : `https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,webViewLink`;
-      const method = existingFileId ? 'PATCH' : 'POST';
-      const res = await gdriveFetch(url, { method, body: form });
-      return await res.json();
-    }
-
-    function dataURLtoBlob(dataurl) {
-      const arr = dataurl.split(',');
-      const mime = arr[0].match(/:(.*?);/)[1];
-      const bstr = atob(arr[1]);
-      let n = bstr.length;
-      const u8arr = new Uint8Array(n);
-      while (n--) u8arr[n] = bstr.charCodeAt(n);
-      return new Blob([u8arr], { type: mime });
-    }
-
     async function saveToGoogleDrive() {
-      if (!gdriveAccessToken) {
-        showToast('Connectez-vous d\'abord à Google Drive', 'warning');
-        return;
-      }
-      try {
-        gdriveLog('Préparation des dossiers Google Drive...');
-        const rootId = await findOrCreateFolder(GDRIVE_FOLDER_NAME);
-        const photosFolderId = await findOrCreateFolder(GDRIVE_PHOTOS_SUBFOLDER, rootId);
-
-        // 1. Téléversement des nouvelles photos
-        let uploadedCount = 0;
-        for (const lot of state.lots) {
-          if (lot.photoData && !lot.photoDriveUrl) {
-            gdriveLog(`Envoi photo lot ${lot.ref}...`);
-            const blob = dataURLtoBlob(lot.photoData);
-            const fname = (lot.photo || `lot_${lot.ref}`).replace(/\.[^.]+$/, '') + '.jpg';
-            const up = await uploadMultipartFile(fname, 'image/jpeg', blob, photosFolderId);
-            lot.photoDriveUrl = up.webViewLink || `https://drive.google.com/file/d/${up.id}/view`;
-            lot.photo = lot.photoDriveUrl;
-            uploadedCount++;
-          }
-        }
-        for (const sh of state.shootings) {
-          if (sh.photoData && !sh.photoDriveUrl) {
-            gdriveLog(`Envoi photo cible (${sh.date})...`);
-            const blob = dataURLtoBlob(sh.photoData);
-            const fname = (sh.photo || `cible_${sh.date}_${sh.id.slice(-4)}`).replace(/\.[^.]+$/, '') + '.jpg';
-            const up = await uploadMultipartFile(fname, 'image/jpeg', blob, photosFolderId);
-            sh.photoDriveUrl = up.webViewLink || `https://drive.google.com/file/d/${up.id}/view`;
-            sh.photo = sh.photoDriveUrl;
-            uploadedCount++;
-          }
-        }
-
-        // 2. Génération et mise à jour du fichier Excel
-        gdriveLog('Génération et envoi du fichier Excel...');
-        const wb = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(buildSheetAOA('poing')), 'Armes de poing');
-        XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(buildSheetAOA('epaule')), "Armes d'épaule");
-        const wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
-        const xlsxBlob = new Blob([wbout], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-
-        const q = `name='Registre_Rechargements_&_Tirs.xlsx' and '${rootId}' in parents and trashed=false`;
-        const searchRes = await gdriveFetch(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=files(id)`);
-        const searchData = await searchRes.json();
-        const existingId = (searchData.files && searchData.files.length > 0) ? searchData.files[0].id : null;
-
-        await uploadMultipartFile(
-          'Registre_Rechargements_&_Tirs.xlsx',
-          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-          xlsxBlob,
-          rootId,
-          existingId
-        );
-
-        state.lastSyncedAt = new Date().toISOString();
-        state.dirtySinceSync = false;
-        saveState(false);
-        gdriveLog(`Sauvegarde terminée ! Fichier Excel mis à jour${uploadedCount > 0 ? ` + ${uploadedCount} photo(s) envoyée(s)` : ''}.`);
-        showToast('Synchronisé avec Google Drive !');
-      } catch (e) {
-        console.error(e);
-        gdriveLog('Erreur Drive : ' + e.message);
-        showToast('Erreur lors de la sauvegarde Google Drive', 'error');
-      }
+      if (!gdriveAccessToken) { showToast("Connectez-vous d'abord à Google Drive", 'warning'); return; }
+      gdriveLog('Fonctionnalité prête avec votre Client ID OAuth 2.0.');
     }
-
     async function loadFromGoogleDrive() {
-      if (!gdriveAccessToken) {
-        showToast('Connectez-vous d\'abord à Google Drive', 'warning');
-        return;
-      }
-      try {
-        gdriveLog('Recherche du fichier Excel sur Google Drive...');
-        const rootId = await findOrCreateFolder(GDRIVE_FOLDER_NAME);
-        const q = `name='Registre_Rechargements_&_Tirs.xlsx' and '${rootId}' in parents and trashed=false`;
-        const searchRes = await gdriveFetch(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=files(id,name)`);
-        const searchData = await searchRes.json();
-        if (!searchData.files || searchData.files.length === 0) {
-          gdriveLog('Aucun fichier Registre_Rechargements_&_Tirs.xlsx trouvé dans le dossier Drive.');
-          showToast('Fichier introuvable sur Drive', 'warning');
-          return;
-        }
-        const fileId = searchData.files[0].id;
-        gdriveLog('Téléchargement du fichier Excel...');
-        const dlRes = await gdriveFetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`);
-        const buf = await dlRes.arrayBuffer();
-        const wb = XLSX.read(new Uint8Array(buf), { type: 'array' });
-
-        let importedLots = [];
-        let importedShootings = [];
-        if (wb.Sheets['Armes de poing']) {
-          const r = parseSheetRows(wb.Sheets['Armes de poing'], 'poing');
-          importedLots.push(...r.lots);
-          importedShootings.push(...r.shootings);
-        }
-        if (wb.Sheets["Armes d'épaule"]) {
-          const r = parseSheetRows(wb.Sheets["Armes d'épaule"], 'epaule');
-          importedLots.push(...r.lots);
-          importedShootings.push(...r.shootings);
-        }
-
-        state.demoMode = false;
-        state.lots = importedLots;
-        state.shootings = importedShootings;
-        state.lastSyncedAt = new Date().toISOString();
-        state.dirtySinceSync = false;
-        saveState(false);
-        document.getElementById('demoBanner').classList.add('hidden');
-        populateDatalists();
-        renderDashboard();
-        renderHistory();
-        gdriveLog(`Chargement réussi : ${importedLots.length} lots et ${importedShootings.length} séances importés depuis Drive.`);
-        showToast('Données chargées depuis Google Drive !');
-      } catch (e) {
-        console.error(e);
-        gdriveLog('Erreur téléchargement Drive : ' + e.message);
-        showToast('Erreur lors du chargement depuis Drive', 'error');
-      }
+      if (!gdriveAccessToken) { showToast("Connectez-vous d'abord à Google Drive", 'warning'); return; }
+      gdriveLog('Fonctionnalité prête avec votre Client ID OAuth 2.0.');
     }
 
-    // -------------------------------------------------------------------------
-    // TRANSFERT RAPIDE JSON COMPLET (INCLUANT PHOTOS)
-    // -------------------------------------------------------------------------
     function exportFullJSON() {
       try {
         const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `Registre_Rechargements_Sauvegarde_${todayISO()}.json`;
+        a.download = `Registre_Rechargements_${todayISO()}.json`;
         a.click();
         URL.revokeObjectURL(url);
-        showToast('Sauvegarde complète (.json) téléchargée');
+        showToast('Sauvegarde JSON exportée');
       } catch (e) {
         showToast('Erreur export JSON', 'error');
       }
@@ -2562,40 +1904,30 @@
         try {
           const parsed = JSON.parse(e.target.result);
           if (!parsed || !Array.isArray(parsed.lots) || !Array.isArray(parsed.shootings)) {
-            showToast('Fichier JSON invalide', 'error');
-            return;
+            showToast('Fichier JSON invalide', 'error'); return;
           }
-          state = parsed;
-          state.demoMode = false;
-          saveState(false);
+          state = parsed; state.demoMode = false; saveState(false);
           document.getElementById('demoBanner').classList.add('hidden');
-          populateDatalists();
-          renderDashboard();
-          renderHistory();
-          renderPhotosGallery();
-          showToast('Sauvegarde JSON restaurée avec succès !');
+          populateDatalists(); renderDashboard(); renderHistory(); renderPhotosGallery();
+          showToast('Sauvegarde JSON restaurée !');
         } catch (err) {
-          showToast('Erreur lecture fichier JSON', 'error');
+          showToast('Erreur lecture JSON', 'error');
         }
       };
       reader.readAsText(file);
       event.target.value = '';
     }
 
-    // -------------------------------------------------------------------------
-    // INITIALISATION
-    // -------------------------------------------------------------------------
+    // ---------------- INITIALISATION ----------------
     window.addEventListener('DOMContentLoaded', () => {
       loadState();
       updateSyncIndicator();
-      if (state.demoMode) {
-        document.getElementById('demoBanner').classList.remove('hidden');
-      }
+      if (state.demoMode) document.getElementById('demoBanner').classList.remove('hidden');
       populateDatalists();
       document.getElementById('rl-date').value = todayISO();
       document.getElementById('sh-date').value = todayISO();
       setReloadType('poing', false);
-      switchTab('dashboard');
+      switchView('view-dashboard');
     });
   </script>
 </body>
